@@ -204,9 +204,14 @@
     return md(sat) + " " + wd(sat) + " – " + md(sun) + " " + wd(sun);
   }
 
+  // 도서관 행사는 도서관 탭에 더해, 종류(kind)가 공연·전시면 그 탭에도 보인다.
+  function inTab(e, tab) {
+    return e.category === tab || (e.category === "도서관" && e.kind === tab);
+  }
+
   function eventCard(e) {
     const badges = el("div", { class: "badges" },
-      el("span", { class: "badge" }, e.category),
+      el("span", { class: "badge" }, e.category === "도서관" && e.kind ? "도서관 · " + e.kind : e.category),
       e.gu && el("span", { class: "badge" }, e.gu),
       e.lastWeekend && el("span", { class: "badge last" }, "이번 주말이 마지막"),
       e.caution && el("span", { class: "badge warn" }, e.caution));
@@ -253,7 +258,7 @@
         : []);
 
       fill($("cat-tabs"), CATEGORIES.map((c) => {
-        const n = file.events.filter((e) => e.category === c).length;
+        const n = file.events.filter((e) => inTab(e, c)).length;
         return el("button", {
           class: "tab", role: "tab", type: "button",
           "aria-selected": String(c === category),
@@ -261,7 +266,7 @@
         }, c + " " + n);
       }));
 
-      const inCat = file.events.filter((e) => e.category === category);
+      const inCat = file.events.filter((e) => inTab(e, category));
       const sections = ZONES.map((z) => {
         const list = inCat.filter((e) => e.zone === z.id);
         if (!list.length) return null;

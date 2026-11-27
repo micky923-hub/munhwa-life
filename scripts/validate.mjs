@@ -103,6 +103,8 @@ for (const f of wkFiles) {
   if (day !== 6) fail(rel, `${data.weekend} 는 토요일이 아님`);
   (data.events || []).forEach((e, i) => {
     if (e.category === "도서관" && !e.library) fail(rel, `events[${i}]: 도서관 행사는 library(도서관 이름)가 필요`);
+    if (e.category === "도서관" && !e.kind) fail(rel, `events[${i}]: 도서관 행사는 kind(공연·전시·강연·영화·감상·기타)가 필요`);
+    if (e.kind && e.category !== "도서관") fail(rel, `events[${i}]: kind는 도서관 행사에만 쓴다`);
     if (e.library && e.category !== "도서관") fail(rel, `events[${i}]: library가 있으면 category는 "도서관"`);
   });
 }

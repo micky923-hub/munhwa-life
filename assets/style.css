@@ -199,6 +199,17 @@ h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
 .feature-title { font-size: 1.3rem; font-weight: 800; margin: 2px 0 0; letter-spacing: -0.02em; line-height: 1.35; }
 .feature-meta { color: var(--muted); margin: 2px 0 0; font-size: 1rem; }
 
+.credits { margin: 6px 0 0; font-size: 1rem; color: var(--text); font-weight: 600; line-height: 1.5; }
+.synopsis { margin: 6px 0 0; font-size: 1.02rem; color: var(--text); line-height: 1.65; }
+.film-more { margin-top: 2px; }
+.film-more summary {
+  display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none;
+  color: var(--brand); font-weight: 700; font-size: 1rem;
+}
+.film-more summary::-webkit-details-marker { display: none; }
+.film-more summary::after { content: "›"; margin-left: 6px; font-size: 1.2rem; transition: transform 0.15s; }
+.film-more[open] summary::after { transform: rotate(90deg); }
+.film-more .credits:first-of-type { margin-top: 0; }
 .rows { list-style: none; margin: 0; padding: 0; }
 .list-label { font-size: 1rem; font-weight: 800; color: var(--muted); margin: 20px 0 4px; }
 .row {

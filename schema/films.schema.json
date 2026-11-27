@@ -18,6 +18,24 @@
               "null"
             ]
           },
+          "director": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cast": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "synopsis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "year": {
             "type": [
               "integer",
@@ -25,12 +43,6 @@
             ]
           },
           "genre": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cast": {
             "type": [
               "string",
               "null"

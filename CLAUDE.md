@@ -19,7 +19,7 @@
 | 파일 | 내용 |
 |---|---|
 | `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). 거의 안 바뀜 |
-| `data/films.json` | 영화 제목 → `{info, trailer, trailerChannel}`. `info`는 "2015 · 미국 코미디 드라마 (로버트 드 니로, 앤 해서웨이)"처럼 화면에 그대로 나오는 한 줄. **포스터는 저작권 때문에 넣지 않는다**(화면은 예고편 미리보기 그림이나 제목 카드). `trailer`는 YouTube 예고편 영상 번호 11자(주소 전체가 아님), 없으면 `null`. `trailerChannel`은 그 영상을 올린 채널 이름 |
+| `data/films.json` | 영화 제목 → `{info, director, cast, synopsis, trailer, trailerChannel}`. `info`는 "2015 · 미국 코미디 드라마"처럼 연도·나라·장르 한 줄(출연은 `cast`에 따로). `director`는 감독, `cast`는 주연 2~4명을 쉼표로("로버트 드 니로, 앤 해서웨이"). `synopsis`는 결말을 밝히지 않는 2~3문장·150자 이내 줄거리. 모르면 각각 `null`. **포스터는 저작권 때문에 넣지 않는다**(화면은 예고편 미리보기 그림이나 제목 카드). `trailer`는 YouTube 예고편 영상 번호 11자(주소 전체가 아님), 없으면 `null`. `trailerChannel`은 그 영상을 올린 채널 이름 |
 | `data/cheongchun/YYYY-MM.json` | 그 달 상영 목록 |
 | `data/weekend/YYYY-MM-DD.json` | 그 주말 무료 행사. 파일 이름은 **토요일** 날짜 |
 | `data/index.json` | 있는 달·주말 목록과 마지막 업데이트 날짜 |
@@ -32,6 +32,8 @@
 2. 새 영화는 `data/films.json`에 추가 (이미 있는 영화는 그대로 재사용).
    - 예고편은 **배급사·제작사·극장·영화제·방송사의 공식 채널** 영상만 쓴다. 개인이 올린 영상, 예고편 모음 채널은 쓰지 않는다. 공식 영상이 없으면 `null`(화면에 제목 카드가 나옴).
    - 확인: `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<번호>` 가 200이어야 하고(401·404면 다른 사이트 재생이 막힌 것), 응답의 `author_name`을 `trailerChannel`에 그대로 적는다.
+   - 감독·출연은 위키백과·한국영화데이터베이스(KMDb) 등 두 곳 이상에서 맞춰 보고 적는다. 판이 여러 개인 영화(리메이크 등)는 어느 판인지 확실할 때만 적고, 아니면 `null`.
+   - 줄거리는 **직접 새로 쓴다**. 네이버·다음 영화, 배급사 소개문, 위키백과 문장을 그대로 옮기지 않는다. 두 곳 이상의 줄거리를 읽고 사실만 맞춘 뒤, 결말을 밝히지 않게 2~3문장으로 쓴다.
    - 영화사 포스터, 블로그·기관 사이트의 사진이나 설명 글을 그대로 가져오지 않는다. 사실 정보(날짜·제목·장소)만 옮기고 출처 링크를 단다.
 3. `data/index.json`의 `cheongchun.months`에 달 추가, `cheongchun.updated`를 오늘 날짜로.
 4. `node scripts/validate.mjs` 통과 → 커밋 → main에 push.

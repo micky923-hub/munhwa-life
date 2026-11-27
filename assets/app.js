@@ -130,6 +130,23 @@
     return s;
   }
 
+  // "감독 낸시 메이어스 · 출연 로버트 드 니로, 앤 해서웨이"
+  function filmCredits(films, title) {
+    const f = films[title];
+    if (!f) return "";
+    return [f.director && "감독 " + f.director, f.cast && "출연 " + f.cast].filter(Boolean).join(" · ");
+  }
+
+  // 상영 목록 줄: 감독·출연·줄거리는 접어 두고 "줄거리 보기"로 연다.
+  function filmMore(films, title) {
+    const f = films[title];
+    if (!f || !(f.synopsis || f.director || f.cast)) return null;
+    return el("details", { class: "film-more" },
+      el("summary", {}, f.synopsis ? "줄거리 보기" : "감독·출연 보기"),
+      filmCredits(films, title) ? el("p", { class: "credits" }, filmCredits(films, title)) : null,
+      f.synopsis ? el("p", { class: "synopsis" }, f.synopsis) : null);
+  }
+
   // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 제목 카드.
   // 포스터는 저작권 때문에 쓰지 않는다.
   function titleCard(title) {
@@ -203,7 +220,8 @@
       el("div", {},
         el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
         el("div", { class: "title" }, s.film),
-        el("div", { class: "meta" }, filmMeta(films, s.film))));
+        el("div", { class: "meta" }, filmMeta(films, s.film)),
+        filmMore(films, s.film)));
     return li;
   }
 
@@ -228,7 +246,9 @@
         media,
         el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
         el("p", { class: "feature-title" }, next.film),
-        el("p", { class: "feature-meta" }, filmMeta(films, next.film)));
+        el("p", { class: "feature-meta" }, filmMeta(films, next.film)),
+        filmCredits(films, next.film) ? el("p", { class: "credits" }, filmCredits(films, next.film)) : null,
+        films[next.film] && films[next.film].synopsis ? el("p", { class: "synopsis" }, films[next.film].synopsis) : null);
     }
 
     return el("article", { class: "card venue" },

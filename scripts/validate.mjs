@@ -69,6 +69,12 @@ const filmTitles = new Set(Object.keys(films?.films || {}));
 for (const [title, f] of Object.entries(films?.films || {})) {
   if (f && "poster" in f) fail("data/films.json", `${title}: poster는 쓰지 않습니다(저작권). 항목을 지워 주세요`);
   if (f && f.trailer && !f.trailerChannel) fail("data/films.json", `${title}: 예고편에는 trailerChannel(공식 채널 이름)이 필요`);
+  // 줄거리는 직접 쓴 짧은 요약만(남의 소개문 복사 금지): 3문장, 150자 이내
+  if (f && f.synopsis) {
+    const sentences = (f.synopsis.match(/[.!?](\s|$)/g) || []).length;
+    if (f.synopsis.length > 150) fail("data/films.json", `${title}: 줄거리는 150자 이내로 (지금 ${f.synopsis.length}자)`);
+    if (sentences > 3) fail("data/films.json", `${title}: 줄거리는 3문장 이내로`);
+  }
 }
 
 // 청춘극장 월 파일

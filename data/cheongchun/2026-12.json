@@ -2,7 +2,122 @@
   "month": "2026-12",
   "source": "https://www.nowon.kr/www/user/bbs/BD_selectBbs.do?q_bbsCode=1001",
   "screenings": [
-    { "venue": "junggye", "dates": ["2026-12-05"], "time": "14:30", "film": "즐거운 인생" },
-    { "venue": "nowon", "dates": ["2026-12-16", "2026-12-17"], "time": "14:00", "film": "인턴" }
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-12-01"
+      ],
+      "time": "14:00",
+      "film": "록키"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-12-02",
+        "2026-12-03"
+      ],
+      "time": "14:00",
+      "film": "내 사랑"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-12-05"
+      ],
+      "time": "14:30",
+      "film": "즐거운 인생"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-12-08"
+      ],
+      "time": "14:00",
+      "film": "집으로 가는 길"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-12-09",
+        "2026-12-10"
+      ],
+      "time": "14:00",
+      "film": "도리화가"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-12-12"
+      ],
+      "time": "14:30",
+      "film": "봉오동전투"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-12-15"
+      ],
+      "time": "14:00",
+      "film": "마이웨이"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "time": "14:00",
+      "film": "인턴"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-12-19"
+      ],
+      "time": "14:30",
+      "film": "대립군"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-12-22"
+      ],
+      "time": "14:00",
+      "film": "찬실이는 복도 많지"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "time": "14:00",
+      "film": "국가대표2"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-12-26"
+      ],
+      "time": "14:30",
+      "film": "더 포스트"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-12-29"
+      ],
+      "time": "14:00",
+      "film": "다운사이징"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-12-30",
+        "2026-12-31"
+      ],
+      "time": "14:00",
+      "film": "밀양"
+    }
   ]
 }

@@ -15,7 +15,7 @@
 | 파일 | 내용 |
 |---|---|
 | `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). 거의 안 바뀜 |
-| `data/films.json` | 영화 제목 → `{year, genre, cast, poster}`. 포스터는 위키백과 등 `https://` 이미지 주소, 없으면 `null`(화면에 🎬) |
+| `data/films.json` | 영화 제목 → `{info, poster}`. `info`는 "2015 · 미국 코미디 드라마 (로버트 드 니로, 앤 해서웨이)"처럼 화면에 그대로 나오는 한 줄. 포스터는 위키백과 등 `https://` 이미지 주소, 없으면 `null`(화면에 🎬) |
 | `data/cheongchun/YYYY-MM.json` | 그 달 상영 목록 |
 | `data/weekend/YYYY-MM-DD.json` | 그 주말 무료 행사. 파일 이름은 **토요일** 날짜 |
 | `data/index.json` | 있는 달·주말 목록과 마지막 업데이트 날짜 |

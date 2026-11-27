@@ -74,6 +74,7 @@
   function filmMeta(films, title) {
     const f = films[title];
     if (!f) return "";
+    if (f.info) return f.info;
     let s = [f.year, f.genre].filter(Boolean).join(" · ");
     if (f.cast) s += " (" + f.cast + ")";
     return s;

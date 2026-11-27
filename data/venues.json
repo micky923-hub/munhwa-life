@@ -4,7 +4,7 @@
       "id": "nowon",
       "name": "노원 청춘극장",
       "place": "노원구청 6층 소강당",
-      "seats": null,
+      "seats": 180,
       "days": "수·목",
       "time": "14:00"
     },
@@ -12,7 +12,7 @@
       "id": "junggye",
       "name": "중계청춘카페",
       "place": "중계온마을센터 나동 4층",
-      "seats": null,
+      "seats": 50,
       "days": "토",
       "time": "14:30"
     },
@@ -20,7 +20,7 @@
       "id": "bukseoul",
       "name": "서울시립북서울미술관",
       "place": "지하1층 다목적홀",
-      "seats": null,
+      "seats": 300,
       "days": "화",
       "time": "14:00"
     }

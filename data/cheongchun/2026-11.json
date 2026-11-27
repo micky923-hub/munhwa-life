@@ -2,6 +2,105 @@
   "month": "2026-11",
   "source": "https://www.nowon.kr/www/user/bbs/BD_selectBbs.do?q_bbsCode=1001",
   "screenings": [
-    { "venue": "nowon", "dates": ["2026-11-11", "2026-11-12"], "closed": true, "note": "휴관" }
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-11-03"
+      ],
+      "time": "14:00",
+      "film": "미성년"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-11-04",
+        "2026-11-05"
+      ],
+      "time": "14:00",
+      "film": "배심원들"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-11-07"
+      ],
+      "time": "14:30",
+      "film": "헝거게임: 판엠의 불꽃"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-11-10"
+      ],
+      "time": "14:00",
+      "film": "선샤인 온 리스"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-11-11",
+        "2026-11-12"
+      ],
+      "closed": true,
+      "note": "휴관"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-11-14"
+      ],
+      "time": "14:30",
+      "film": "말임씨를 부탁해"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-11-17"
+      ],
+      "time": "14:00",
+      "film": "평양성"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-11-18",
+        "2026-11-19"
+      ],
+      "time": "14:00",
+      "film": "어거스트: 가족의 초상"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-11-21"
+      ],
+      "time": "14:30",
+      "film": "형"
+    },
+    {
+      "venue": "bukseoul",
+      "dates": [
+        "2026-11-24"
+      ],
+      "time": "14:00",
+      "film": "어거스트 러쉬"
+    },
+    {
+      "venue": "nowon",
+      "dates": [
+        "2026-11-25",
+        "2026-11-26"
+      ],
+      "time": "14:00",
+      "film": "씨시붕"
+    },
+    {
+      "venue": "junggye",
+      "dates": [
+        "2026-11-28"
+      ],
+      "time": "14:30",
+      "film": "폭풍의 언덕"
+    }
   ]
 }

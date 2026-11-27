@@ -1,5 +1,6 @@
-/* 우리 동네 문화생활 — data/ 아래 JSON 파일을 읽어 화면을 그립니다.
- * 화면 코드는 데이터를 바꿀 때 건드릴 필요가 없습니다. 형식은 CLAUDE.md 참고. */
+/* 노원 문화달력 — data/ 아래 JSON 파일을 읽어 화면을 그립니다.
+ * 화면 코드는 데이터를 바꿀 때 건드릴 필요가 없습니다. 형식은 CLAUDE.md 참고.
+ * 날짜는 "11월 28일(토)", 시간은 "오후 2:30" 한 가지로만 보여 줍니다. */
 (function () {
   "use strict";
 
@@ -7,8 +8,8 @@
   const CATEGORIES = ["공연", "전시", "도서관"];
   const ZONES = [
     { id: "nowon", label: "노원구" },
-    { id: "near", label: "인근 (도봉·강북·중랑·성북·의정부)" },
-    { id: "seoul", label: "그 외 서울" },
+    { id: "near", label: "가까운 이웃 동네" },
+    { id: "seoul", label: "그 밖의 서울" },
   ];
 
   // 오늘 날짜(서울 기준). 확인용으로 ?today=2026-12-01 처럼 바꿀 수 있습니다.
@@ -35,7 +36,7 @@
   const $ = (id) => document.getElementById(id);
   function fill(target, ...nodes) {
     if (!target) return;
-    target.replaceChildren(...nodes.flat(Infinity));
+    target.replaceChildren(...nodes.flat(Infinity).filter((n) => n != null && n !== false));
   }
 
   async function getJSON(path) {
@@ -48,26 +49,75 @@
     const [y, m, d] = iso.split("-").map(Number);
     return new Date(Date.UTC(y, m - 1, d));
   }
-  function md(iso) {
-    const d = parseDate(iso);
-    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate();
+  const monthOf = (iso) => parseDate(iso).getUTCMonth() + 1;
+  const dayOf = (iso) => parseDate(iso).getUTCDate();
+  const wd = (iso) => WEEKDAYS[parseDate(iso).getUTCDay()];
+  // "11월 28일(토)"
+  function fmtDate(iso) {
+    return monthOf(iso) + "월 " + dayOf(iso) + "일(" + wd(iso) + ")";
   }
-  function wd(iso) {
-    return WEEKDAYS[parseDate(iso).getUTCDay()];
+  // 여러 날짜: "11월 4일(수) · 5일(목)" — 같은 달이면 뒤쪽은 달을 생략
+  function fmtDates(list) {
+    return list.map((d, i) => (i > 0 && monthOf(d) === monthOf(list[i - 1]) ? dayOf(d) + "일(" + wd(d) + ")" : fmtDate(d))).join(" · ");
+  }
+  // "14:30" → "오후 2:30". 문장 안의 시각도 모두 바꾼다("화·목 09:30, 14:00").
+  function fmtTime(text) {
+    if (!text) return "";
+    return String(text).replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => {
+      const hh = Number(h);
+      const ampm = hh < 12 ? "오전" : "오후";
+      const h12 = hh % 12 === 0 ? 12 : hh % 12;
+      return ampm + " " + h12 + ":" + m;
+    });
   }
   function addDays(iso, n) {
     const d = parseDate(iso);
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   }
-  function monthLabel(ym) {
-    return Number(ym.split("-")[1]) + "월";
+  const monthLabel = (ym) => Number(ym.split("-")[1]) + "월";
+  const checkedDay = (iso) => (iso ? monthOf(iso) + "월 " + dayOf(iso) + "일" : null);
+
+  // 전화번호를 누르면 바로 걸리게
+  function withPhoneLinks(text) {
+    const out = [];
+    let last = 0;
+    String(text || "").replace(/0\d{1,2}-\d{3,4}-\d{4}/g, (m, idx) => {
+      out.push(text.slice(last, idx), el("a", { href: "tel:" + m.replace(/-/g, "") }, m));
+      last = idx + m.length;
+      return m;
+    });
+    out.push(String(text || "").slice(last));
+    return out;
   }
-  function updatedText(value) {
-    return value ? "마지막 업데이트: " + value : "아직 데이터가 없습니다";
-  }
+
   function showError(target, err) {
-    fill(target, el("p", { class: "error" }, "데이터를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요. (" + err.message + ")"));
+    fill(target, el("p", { class: "error" }, "정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. (" + err.message + ")"));
+  }
+
+  // ---------- 위쪽 바: 로고 날짜, 테마 버튼 ----------
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+  function setupChrome() {
+    if ($("logo-day")) $("logo-day").textContent = dayOf(TODAY);
+    if ($("today-date")) $("today-date").textContent = monthOf(TODAY) + "월 " + dayOf(TODAY) + "일 " + wd(TODAY) + "요일";
+    const btn = $("theme-btn");
+    if (!btn) return;
+    const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const current = () => document.documentElement.dataset.theme || (media && media.matches ? "dark" : "light");
+    const paint = () => {
+      const dark = current() === "dark";
+      btn.innerHTML = dark ? SUN : MOON;
+      btn.setAttribute("aria-label", dark ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
+      btn.title = btn.getAttribute("aria-label");
+    };
+    btn.addEventListener("click", () => {
+      const next = current() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) { /* 저장이 막혀도 화면은 바뀐다 */ }
+      paint();
+    });
+    paint();
   }
 
   // ---------- 청춘극장 ----------
@@ -80,50 +130,52 @@
     return s;
   }
 
-  // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 색을 입힌 제목 카드.
+  // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 제목 카드.
   // 포스터는 저작권 때문에 쓰지 않는다.
   function titleCard(title) {
     let h = 0;
     for (const ch of title || "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    return el("div", { class: "thumb card-" + (h % 6), "aria-hidden": "true" }, el("span", {}, title || "🎬"));
+    return el("div", { class: "thumb card-" + (h % 3), "aria-hidden": "true" }, el("span", {}, title || "영화"));
   }
 
-  function thumbImage(id, title) {
-    const img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-    img.addEventListener("error", () => img.closest(".thumb").replaceWith(titleCard(title)));
+  function thumbImage(id, title, big) {
+    const img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + (big ? "/hqdefault.jpg" : "/mqdefault.jpg"), alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", () => { const t = img.closest(".thumb"); if (t) t.replaceWith(titleCard(title)); });
     return img;
   }
 
-  // interactive=false: 홈 화면처럼 링크 안에 들어가는 경우(그림만)
-  function filmThumb(films, title, rowRef, interactive) {
+  // mount(): 예고편을 붙일 곳. interactive=false면 그림만(링크 안에 들어가는 경우).
+  function filmThumb(films, title, mount, opts) {
+    const o = opts || {};
     const f = title && films[title];
     const id = f && f.trailer;
     if (!id) return titleCard(title);
-    if (!interactive) return el("span", { class: "thumb", "aria-hidden": "true" }, thumbImage(id, title), el("span", { class: "play" }, "▶"));
+    if (!o.interactive) return el("span", { class: "thumb", "aria-hidden": "true" }, thumbImage(id, title, o.big), el("span", { class: "play" }, "▶"));
     const btn = el("button", { class: "thumb", type: "button", "aria-expanded": "false", "aria-label": title + " 예고편 보기" },
-      thumbImage(id, title), el("span", { class: "play" }, "▶"));
+      thumbImage(id, title, o.big), el("span", { class: "play", "aria-hidden": "true" }, "▶"));
+    let box = null;
+    const close = () => {
+      if (box) box.remove();
+      box = null;
+      btn.hidden = false;
+      btn.setAttribute("aria-expanded", "false");
+      btn.focus();
+    };
     btn.addEventListener("click", () => {
-      const row = rowRef();
-      const open = row.querySelector(".trailer");
-      if (open) {
-        open.remove();
-        btn.setAttribute("aria-expanded", "false");
-        btn.setAttribute("aria-label", title + " 예고편 보기");
-        return;
-      }
-      row.append(el("div", { class: "trailer" },
+      if (box) return close();
+      box = el("div", { class: "trailer" },
         el("iframe", {
           src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0",
           title: title + " 예고편", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
           allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin",
         }),
         el("p", { class: "trailer-note" },
-          f.trailerChannel ? "영상: " + f.trailerChannel + " 공식 채널 · " : "",
+          f.trailerChannel ? el("span", {}, "영상: " + f.trailerChannel + " 공식 채널") : null,
           el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(id), target: "_blank", rel: "noopener" }, "YouTube에서 보기"),
-          " · ",
-          el("button", { type: "button", class: "linklike", onclick: () => btn.click() }, "닫기"))));
+          el("button", { type: "button", class: "close-btn", onclick: close }, "예고편 닫기")));
+      mount().append(box);
       btn.setAttribute("aria-expanded", "true");
-      btn.setAttribute("aria-label", title + " 예고편 닫기");
+      if (o.big) btn.hidden = true;
     });
     return btn;
   }
@@ -139,63 +191,87 @@
     return { index, venues: venueData.venues, notice: venueData.notice, films: filmData.films || {}, months, monthFiles };
   }
 
-  function renderCheongchunPage(data) {
-    const { index, venues, films, months, monthFiles } = data;
-    $("cc-updated").textContent = updatedText(index.cheongchun.updated);
-    $("cc-notice").textContent = data.notice || "";
+  function screeningRow(s, films, past, timeText) {
+    let li;
+    if (s.closed) {
+      return el("li", { class: "row closed" + (past ? " past" : "") },
+        el("div", { class: "thumb blank", "aria-hidden": "true" }, "휴관"),
+        el("div", {}, el("div", { class: "when" }, fmtDates(s.dates)), el("div", { class: "title" }, s.note || "휴관")));
+    }
+    li = el("li", { class: "row" + (past ? " past" : "") },
+      filmThumb(films, s.film, () => li, { interactive: true }),
+      el("div", {},
+        el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
+        el("div", { class: "title" }, s.film),
+        el("div", { class: "meta" }, filmMeta(films, s.film))));
+    return li;
+  }
 
-    if (!months.length) {
-      fill($("venues"), el("p", { class: "empty" }, "아직 상영표가 없습니다."));
-      return;
+  function venueCard(v, items, films, nextMonth) {
+    const timeText = fmtTime(v.time);
+    const past = items.filter((s) => s.dates.every((d) => d < TODAY));
+    const coming = items.filter((s) => !past.includes(s));
+    const next = coming.find((s) => !s.closed);
+    const rest = coming.filter((s) => s !== next);
+
+    const head = el("div", { class: "venue-head" },
+      el("h2", {}, v.name),
+      el("p", { class: "sub" }, [v.place, v.seats ? v.seats + "석" : null, (v.days || "") + " " + timeText].filter(Boolean).join(" · ")));
+
+    let feature = null;
+    if (next) {
+      const dates = next.dates.filter((d) => d >= TODAY);
+      const media = el("div", { class: "feature-media" });
+      media.append(filmThumb(films, next.film, () => media, { interactive: true, big: true }));
+      feature = el("div", { class: "feature" },
+        el("p", { class: "feature-label" }, "다음 상영"),
+        media,
+        el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
+        el("p", { class: "feature-title" }, next.film),
+        el("p", { class: "feature-meta" }, filmMeta(films, next.film)));
     }
 
+    return el("article", { class: "card venue" },
+      head,
+      feature,
+      rest.length ? [el("p", { class: "list-label" }, next ? "그다음 상영" : "이 달 상영"), el("ul", { class: "rows" }, rest.map((s) => screeningRow(s, films, false, timeText)))] : null,
+      !items.length ? el("p", { class: "empty", style: "margin-top:12px" }, "이 달 상영 정보가 아직 없어요.") : null,
+      !coming.length && items.length ? el("p", { class: "empty", style: "margin-top:12px" }, "이 달 상영은 모두 끝났어요.",
+        nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
+      past.length ? el("details", { class: "past-list" },
+        el("summary", {}, "지난 상영 " + past.length + "개 보기"),
+        el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null);
+  }
+
+  function renderCheongchunPage(data) {
+    const { index, venues, films, months, monthFiles } = data;
+    fill($("cc-notice"), withPhoneLinks(data.notice || ""));
+
+    if (!months.length) {
+      fill($("venues"), el("p", { class: "empty" }, "아직 상영표가 없어요."));
+      return;
+    }
     const thisMonth = TODAY.slice(0, 7);
     let current = months.includes(thisMonth) ? thisMonth : (months.find((m) => m > thisMonth) || months[months.length - 1]);
 
     function draw() {
-      const tabs = months.map((m) =>
+      fill($("month-tabs"), months.map((m) =>
         el("button", {
           class: "tab", role: "tab", type: "button",
           "aria-selected": String(m === current),
           onclick: () => { current = m; draw(); },
-        }, monthLabel(m))
-      );
-      fill($("month-tabs"), tabs);
+        }, monthLabel(m))));
 
       const file = monthFiles[months.indexOf(current)];
-      const cards = venues.map((v) => {
-        const items = file.screenings
-          .filter((s) => s.venue === v.id)
-          .sort((a, b) => a.dates[0].localeCompare(b.dates[0]));
-        let nextMarked = false;
-        const rows = items.map((s) => {
-          const past = s.dates.every((d) => d < TODAY);
-          const isNext = !past && !s.closed && !nextMarked;
-          if (isNext) nextMarked = true;
-          const dateCell = el("div", { class: "date" },
-            s.dates.map((d, i) => el(i === 0 ? "span" : "small", {}, md(d) + " " + wd(d))));
-          let li;
-          const body = s.closed
-            ? el("div", {}, el("div", { class: "title" }, s.note || "휴관"))
-            : el("div", {},
-                el("div", { class: "title" }, s.film),
-                el("div", { class: "meta" }, filmMeta(films, s.film)),
-                films[s.film] && films[s.film].trailer ? el("div", { class: "hint" }, "그림을 누르면 예고편이 나와요") : null);
-          const cls = ["row", s.closed && "closed", past && "past", isNext && "next"].filter(Boolean).join(" ");
-          li = el("li", { class: cls }, dateCell, s.closed ? el("div", { class: "thumb blank", "aria-hidden": "true" }, "—") : filmThumb(films, s.film, () => li, true), body);
-          return li;
-        });
-        const sub = [v.place, v.seats ? v.seats + "석" : null, v.days + " " + v.time].filter(Boolean).join(" · ");
-        return el("article", { class: "card" },
-          el("h3", {}, v.name),
-          el("p", { class: "sub" }, sub),
-          rows.length ? el("ul", { class: "rows" }, rows) : el("p", { class: "empty" }, "이 달 상영 정보가 없습니다."));
-      });
-      fill($("venues"), cards);
+      const after = months[months.indexOf(current) + 1];
+      const nextMonth = after ? { label: monthLabel(after), go: () => { current = after; draw(); window.scrollTo(0, 0); } } : null;
+      fill($("venues"), venues.map((v) => venueCard(v,
+        file.screenings.filter((s) => s.venue === v.id).sort((a, b) => a.dates[0].localeCompare(b.dates[0])), films, nextMonth)));
 
-      const src = $("cc-source");
-      if (file.source) fill(src, "출처: ", el("a", { href: file.source, target: "_blank", rel: "noopener" }, "노원구청 공지"));
-      else fill(src);
+      const day = checkedDay(index.cheongchun.updated);
+      fill($("checked"),
+        day ? day + "에 확인한 정보예요." : null,
+        file.source ? [" 출처: ", el("a", { href: file.source, target: "_blank", rel: "noopener" }, "노원구청 공지")] : null);
     }
     draw();
   }
@@ -213,24 +289,23 @@
   }
 
   function renderHomeCheongchun(data) {
-    $("cc-updated").textContent = updatedText(data.index.cheongchun.updated);
     const venueById = Object.fromEntries(data.venues.map((v) => [v.id, v]));
     const items = upcomingScreenings(data, 3);
     if (!items.length) {
-      fill($("home-cheongchun"), el("p", { class: "empty" }, "다가오는 상영 정보가 아직 없습니다."));
-      return;
+      fill($("home-cheongchun"), el("p", { class: "empty" }, "다가오는 상영 정보가 아직 없어요."));
+      return data;
     }
-    fill($("home-cheongchun"), el("div", { class: "grid three" }, items.map(({ date, screening: s }) => {
-      const v = venueById[s.venue] || { name: s.venue, place: "" };
-      return el("a", { class: "card-link", href: "cheongchun.html" },
-        el("article", { class: "card" },
-          el("div", { class: "row" },
-            el("div", { class: "date" }, md(date) + " " + wd(date), el("small", {}, s.time || v.time)),
-            filmThumb(data.films, s.film, null, false),
-            el("div", {},
-              el("div", { class: "title" }, s.film),
-              el("div", { class: "meta" }, v.name)))));
-    })));
+    fill($("home-cheongchun"), el("a", { class: "card-link", href: "cheongchun.html", "aria-label": "청춘극장 상영표 전체 보기" },
+      el("div", { class: "card home-list" }, el("ul", { class: "rows" }, items.map(({ date, screening: s }) => {
+        const v = venueById[s.venue] || { name: s.venue };
+        return el("li", { class: "row" },
+          filmThumb(data.films, s.film, null, { interactive: false }),
+          el("div", {},
+            el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
+            el("div", { class: "title" }, s.film),
+            el("div", { class: "meta" }, v.name)));
+      })))));
+    return data;
   }
 
   // ---------- 주말 무료 행사 ----------
@@ -240,10 +315,11 @@
     return { index, weekends };
   }
 
+  // "11월 28일(토)–29일(일)"
   function weekendRange(file) {
     const sat = file.weekend;
     const sun = addDays(sat, 1);
-    return md(sat) + " " + wd(sat) + " – " + md(sun) + " " + wd(sun);
+    return fmtDate(sat) + "–" + (monthOf(sun) === monthOf(sat) ? dayOf(sun) + "일(" + wd(sun) + ")" : fmtDate(sun));
   }
 
   // 도서관 행사는 도서관 탭에 더해, 종류(kind)가 공연·감상·강연이면 공연 탭에, 전시면 전시 탭에도 보인다.
@@ -251,31 +327,39 @@
   function inTab(e, tab) {
     return e.category === tab || (e.category === "도서관" && KIND_TAB[e.kind] === tab);
   }
+  const NO_INFO = /^(안내 없음|정보 없음|없음|-)$/;
 
   function eventCard(e) {
-    const badges = el("div", { class: "badges" },
-      el("span", { class: "badge" }, e.category === "도서관" && e.kind ? "도서관 · " + e.kind : e.category),
-      e.gu && el("span", { class: "badge" }, e.gu),
-      e.lastWeekend && el("span", { class: "badge last" }, "이번 주말이 마지막"),
-      e.caution && el("span", { class: "badge warn" }, e.caution));
-    const rows = [
-      ["장소", e.place],
-      ["날짜", e.period],
-      ["시간", e.time],
-      ["예약", e.reservation],
-    ].filter(([, v]) => v);
-    return el("article", { class: "card event" },
+    const card = el("article", { class: "card event" },
+      el("div", { class: "chips" },
+        el("span", { class: "chip" }, e.category === "도서관" && e.kind ? "도서관 · " + e.kind : e.category),
+        e.lastWeekend && el("span", { class: "chip last" }, "이번 주말이 마지막"),
+        e.caution && el("span", { class: "chip warn" }, e.caution)),
       el("h3", {}, e.name),
-      badges,
-      el("dl", {}, rows.map(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
-      e.url && el("a", { class: "more", href: e.url, target: "_blank", rel: "noopener" }, "자세히 보기 →"));
+      (e.gu || e.place) && el("p", { class: "line" }, [e.gu, e.place].filter(Boolean).join(" · ")),
+      (e.period || e.time) && el("p", { class: "line" }, [e.period, fmtTime(e.time)].filter(Boolean).join(" · ")),
+      e.reservation && !NO_INFO.test(e.reservation.trim()) && el("p", { class: "line" }, el("strong", {}, "예약 "), e.reservation),
+      e.url && el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+    return e.url ? el("a", { class: "card-link", href: e.url, target: "_blank", rel: "noopener" }, card) : card;
+  }
+
+  function lastStrip(file) {
+    const last = file.events.filter((e) => e.lastWeekend);
+    if (!last.length) return [];
+    return el("div", { class: "strip-wrap" },
+      el("p", { class: "strip-title" }, "이번 주말이 마지막이에요 · " + last.length + "개"),
+      el("div", { class: "strip" }, last.map((e) => {
+        const inner = [el("div", { class: "name" }, e.name), el("div", { class: "where" }, [e.gu, e.place].filter(Boolean).join(" · "))];
+        return e.url ? el("a", { href: e.url, target: "_blank", rel: "noopener" }, inner) : el("div", {}, inner);
+      })));
   }
 
   function renderWeekendPage(state) {
     const { index, weekends } = state;
-    $("wk-updated").textContent = updatedText(index.weekend.updated);
+    const day = checkedDay(index.weekend.updated);
+    $("checked").textContent = day ? day + "에 확인한 정보예요. 매주 월요일 아침에 새로 채워져요." : "";
     if (!weekends.length) {
-      fill($("events"), el("p", { class: "empty" }, "아직 주말 행사 정보가 없습니다. 매주 월요일 오전에 새로 채워집니다."));
+      fill($("events"), el("p", { class: "empty" }, "아직 주말 행사 정보가 없어요. 매주 월요일 아침에 새로 채워져요."));
       return;
     }
     const requested = params.get("w");
@@ -292,13 +376,7 @@
         return;
       }
       $("wk-title").textContent = weekendRange(file) + " 무료 행사";
-
-      const last = file.events.filter((e) => e.lastWeekend);
-      fill($("wk-last"), last.length
-        ? el("div", { class: "card" },
-            el("h3", {}, "이번 주말이 마지막"),
-            el("ul", { class: "lastlist" }, last.map((e) => el("li", {}, e.name + (e.gu ? " (" + e.gu + ")" : "")))))
-        : []);
+      fill($("wk-last"), lastStrip(file));
 
       fill($("cat-tabs"), CATEGORIES.map((c) => {
         const n = file.events.filter((e) => inTab(e, c)).length;
@@ -306,54 +384,64 @@
           class: "tab", role: "tab", type: "button",
           "aria-selected": String(c === category),
           onclick: () => { category = c; show(); },
-        }, c + " " + n);
+        }, c, el("span", { class: "count" }, n));
       }));
 
       const inCat = file.events.filter((e) => inTab(e, category));
       const sections = ZONES.map((z) => {
         const list = inCat.filter((e) => e.zone === z.id);
         if (!list.length) return null;
-        return [el("h2", {}, z.label), el("div", { class: "grid three" }, list.map(eventCard))];
+        return el("section", { class: "zone" }, el("h2", {}, z.label), el("div", { class: "grid three" }, list.map(eventCard)));
       }).filter(Boolean);
-      fill($("events"), sections.length ? sections : el("p", { class: "empty" }, "이 분류에는 이번 주말 행사가 없습니다."));
+      fill($("events"), sections.length ? sections : el("p", { class: "empty" }, "이 분류에는 이번 주말 행사가 없어요."));
 
       if (weekends.length > 1) {
         const select = el("select", { id: "wk-select", onchange: (ev) => { current = ev.target.value; show(); } },
           [...weekends].reverse().map((w) =>
-            el("option", { value: w, selected: w === current }, md(w) + " " + wd(w) + " 주말")));
+            el("option", { value: w, selected: w === current }, fmtDate(w) + " 주말")));
         fill($("wk-picker"), el("label", { for: "wk-select" }, "지난 주말 보기"), select);
       }
     }
     show();
   }
 
+  // 홈: 분류가 고르게 섞이도록 4개 고른다(마지막 주말·노원구 우선).
   async function renderHomeWeekend() {
     const { index, weekends } = await loadWeekendIndex();
-    $("wk-updated").textContent = updatedText(index.weekend.updated);
     if (!weekends.length) {
-      fill($("home-weekend"), el("p", { class: "empty" }, "아직 주말 행사 정보가 없습니다."));
-      return;
+      fill($("home-weekend"), el("p", { class: "empty" }, "아직 주말 행사 정보가 없어요."));
+      return index;
     }
     const file = await getJSON("data/weekend/" + weekends[weekends.length - 1] + ".json");
+    $("home-wk-range").textContent = weekendRange(file);
     const zoneRank = { nowon: 0, near: 1, seoul: 2 };
-    const picks = file.events
-      .filter((e) => e.lastWeekend || e.zone === "nowon")
-      .sort((a, b) => (b.lastWeekend - a.lastWeekend) || (zoneRank[a.zone] - zoneRank[b.zone]))
-      .slice(0, 6);
-    fill($("home-weekend"),
-      el("p", { class: "updated" }, weekendRange(file)),
-      picks.length ? el("div", { class: "grid three" }, picks.map(eventCard))
-                   : el("p", { class: "empty" }, "노원구 행사나 마지막 주말 행사는 없습니다. 전체 목록을 확인해 보세요."));
+    const ranked = [...file.events].sort((a, b) =>
+      (zoneRank[a.zone] - zoneRank[b.zone]) || ((b.lastWeekend ? 1 : 0) - (a.lastWeekend ? 1 : 0)));
+    const buckets = CATEGORIES.map((c) => ranked.filter((e) => e.category === c));
+    const picks = [];
+    for (let i = 0; picks.length < 4 && buckets.some((b) => b.length > i); i++) {
+      for (const b of buckets) if (b[i] && picks.length < 4) picks.push(b[i]);
+    }
+    fill($("home-weekend"), picks.length ? el("div", { class: "grid" }, picks.map(eventCard))
+      : el("p", { class: "empty" }, "이번 주말 행사가 아직 없어요."));
+    return index;
   }
 
   // ---------- 시작 ----------
+  setupChrome();
   const page = document.body.dataset.page;
   if (page === "cheongchun") {
     loadCheongchun().then(renderCheongchunPage).catch((err) => showError($("venues"), err));
   } else if (page === "weekend") {
     loadWeekendIndex().then(renderWeekendPage).catch((err) => showError($("events"), err));
   } else if (page === "home") {
-    loadCheongchun().then(renderHomeCheongchun).catch((err) => showError($("home-cheongchun"), err));
-    renderHomeWeekend().catch((err) => showError($("home-weekend"), err));
+    Promise.allSettled([
+      loadCheongchun().then(renderHomeCheongchun).catch((err) => { showError($("home-cheongchun"), err); throw err; }),
+      renderHomeWeekend().catch((err) => { showError($("home-weekend"), err); throw err; }),
+    ]).then(([cc, wk]) => {
+      const a = cc.status === "fulfilled" && checkedDay(cc.value.index.cheongchun.updated);
+      const b = wk.status === "fulfilled" && checkedDay(wk.value.weekend.updated);
+      $("checked").textContent = [a && "청춘극장 " + a, b && "주말 행사 " + b].filter(Boolean).join(", ") + (a || b ? "에 확인한 정보예요." : "");
+    });
   }
 })();

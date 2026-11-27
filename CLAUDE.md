@@ -1,6 +1,6 @@
-# 우리 동네 문화생활 (munhwa-life)
+# 노원 문화달력 (munhwa-life)
 
-청춘극장 상영표와 주말 서울 무료 행사를 보여 주는 정적 사이트. GitHub Pages로 배포한다.
+노원구민을 위한 비영리 문화 안내 "노원 문화달력"(만든 곳: 블루엠파트너스). 청춘극장 상영표와 주말 무료 행사를 보여 주는 정적 사이트. GitHub Pages로 배포한다.
 요구정의서: https://claude.ai/artifact/X8bXZucTmFwLGHGdG2zKxZ
 
 ## 규칙
@@ -9,6 +9,10 @@
 - **자동 수집 작업은 `data/` 아래 JSON만 바꾼다.** `*.html`, `assets/`, `schema/`, `scripts/`, `.github/`는 건드리지 않는다.
 - 데이터를 바꾼 뒤에는 반드시 `node scripts/validate.mjs`를 실행해 통과해야 커밋한다. main에 올라가면 GitHub Actions가 같은 검사를 다시 하고, 통과할 때만 배포한다.
 - 날짜는 모두 `YYYY-MM-DD`, 시간은 `HH:MM`(서울 시각).
+
+## 디자인 규칙
+
+`assets/style.css` 맨 위 주석이 기준이다. 대표 색은 초록(`--brand`), 주황(`--accent`)은 다음 상영·마감에만. 글자 16px 이상, 누르는 곳 48px 이상, 대비 4.5:1 이상. 날짜는 "11월 28일(토)", 시간은 "오후 2:30"으로 화면에서 바꿔 보여 주므로 데이터는 `YYYY-MM-DD`·`HH:MM` 그대로 둔다.
 
 ## 데이터 파일
 

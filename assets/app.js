@@ -204,9 +204,10 @@
     return md(sat) + " " + wd(sat) + " – " + md(sun) + " " + wd(sun);
   }
 
-  // 도서관 행사는 도서관 탭에 더해, 종류(kind)가 공연·전시면 그 탭에도 보인다.
+  // 도서관 행사는 도서관 탭에 더해, 종류(kind)가 공연·감상이면 공연 탭에, 전시면 전시 탭에도 보인다.
+  const KIND_TAB = { 공연: "공연", 감상: "공연", 전시: "전시" };
   function inTab(e, tab) {
-    return e.category === tab || (e.category === "도서관" && e.kind === tab);
+    return e.category === tab || (e.category === "도서관" && KIND_TAB[e.kind] === tab);
   }
 
   function eventCard(e) {

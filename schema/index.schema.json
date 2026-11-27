@@ -1,0 +1,26 @@
+{
+  "title": "목차 (data/index.json)",
+  "type": "object",
+  "required": ["cheongchun", "weekend"],
+  "additionalProperties": false,
+  "properties": {
+    "cheongchun": {
+      "type": "object",
+      "required": ["months", "updated"],
+      "additionalProperties": false,
+      "properties": {
+        "months": { "type": "array", "items": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" } },
+        "updated": { "type": ["string", "null"] }
+      }
+    },
+    "weekend": {
+      "type": "object",
+      "required": ["weekends", "updated"],
+      "additionalProperties": false,
+      "properties": {
+        "weekends": { "type": "array", "items": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" } },
+        "updated": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

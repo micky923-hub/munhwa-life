@@ -1,0 +1,8 @@
+{
+  "month": "2026-12",
+  "source": "https://www.nowon.kr/www/user/bbs/BD_selectBbs.do?q_bbsCode=1001",
+  "screenings": [
+    { "venue": "junggye", "dates": ["2026-12-05"], "time": "14:30", "film": "즐거운 인생" },
+    { "venue": "nowon", "dates": ["2026-12-16", "2026-12-17"], "time": "14:00", "film": "인턴" }
+  ]
+}

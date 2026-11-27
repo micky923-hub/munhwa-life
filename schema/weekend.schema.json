@@ -1,0 +1,31 @@
+{
+  "title": "주말 무료 행사 (data/weekend/YYYY-MM-DD.json, 토요일 날짜)",
+  "type": "object",
+  "required": ["weekend", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "weekend": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "collected": { "type": "string" },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "zone", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "category": { "type": "string", "enum": ["공연", "전시", "체험"] },
+          "zone": { "type": "string", "enum": ["nowon", "near", "seoul"] },
+          "name": { "type": "string", "minLength": 1 },
+          "gu": { "type": "string" },
+          "place": { "type": "string" },
+          "period": { "type": "string" },
+          "time": { "type": "string" },
+          "reservation": { "type": "string" },
+          "lastWeekend": { "type": "boolean" },
+          "caution": { "type": ["string", "null"] },
+          "url": { "type": ["string", "null"], "pattern": "^https?://" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+# 우리 동네 문화생활 (munhwa-life)
+
+청춘극장 상영표와 주말 서울 무료 행사를 보여 주는 정적 사이트. GitHub Pages로 배포한다.
+요구정의서: https://claude.ai/artifact/X8bXZucTmFwLGHGdG2zKxZ
+
+## 규칙
+
+- 빌드 도구·패키지 없음. HTML·CSS·JavaScript 파일만 쓴다.
+- **자동 수집 작업은 `data/` 아래 JSON만 바꾼다.** `*.html`, `assets/`, `schema/`, `scripts/`, `.github/`는 건드리지 않는다.
+- 데이터를 바꾼 뒤에는 반드시 `node scripts/validate.mjs`를 실행해 통과해야 커밋한다. main에 올라가면 GitHub Actions가 같은 검사를 다시 하고, 통과할 때만 배포한다.
+- 날짜는 모두 `YYYY-MM-DD`, 시간은 `HH:MM`(서울 시각).
+
+## 데이터 파일
+
+| 파일 | 내용 |
+|---|---|
+| `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). 거의 안 바뀜 |
+| `data/films.json` | 영화 제목 → `{year, genre, cast, poster}`. 포스터는 위키백과 등 `https://` 이미지 주소, 없으면 `null`(화면에 🎬) |
+| `data/cheongchun/YYYY-MM.json` | 그 달 상영 목록 |
+| `data/weekend/YYYY-MM-DD.json` | 그 주말 무료 행사. 파일 이름은 **토요일** 날짜 |
+| `data/index.json` | 있는 달·주말 목록과 마지막 업데이트 날짜 |
+
+형식 규칙은 `schema/*.schema.json`에 있다.
+
+### 월말 상영표 수집 (매달 말일, 다음 달분)
+
+1. `data/cheongchun/<다음달>.json` 작성. 휴관은 `{"venue": "...", "dates": [...], "closed": true, "note": "휴관"}`.
+2. 새 영화는 `data/films.json`에 추가 (이미 있는 영화는 그대로 재사용).
+3. `data/index.json`의 `cheongchun.months`에 달 추가, `cheongchun.updated`를 오늘 날짜로.
+4. `node scripts/validate.mjs` 통과 → 커밋 → main에 push.
+
+### 월요일 주말 행사 수집
+
+1. `data/weekend/<이번 토요일>.json` 작성. 항목:
+   - `category`: `공연` | `전시` | `체험`
+   - `zone`: `nowon`(노원구) | `near`(도봉·강북·중랑·성북) | `seoul`(그 외 서울)
+   - `name`, `gu`, `place`, `period`(기간), `time`, `reservation`(예: "필요", "불필요", "현장 접수")
+   - `lastWeekend`: 이번 주말이 마지막이면 `true`
+   - `caution`: 예 "무료 여부 확인 필요" (없으면 생략 또는 `null`)
+   - `url`: 상세 링크
+2. `data/index.json`의 `weekend.weekends`에 날짜 추가, `weekend.updated`를 오늘 날짜로. 지난 주말 파일은 지우지 않는다("지난 주말 보기"에 쓰임).
+3. 검사 통과 → 커밋 → push.
+
+## 로컬 확인
+
+```bash
+python3 -m http.server 8000
+```
+
+브라우저에서 http://localhost:8000 . 다른 날짜 기준으로 보려면 `?today=2026-12-10` 를 붙인다.

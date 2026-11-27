@@ -1,0 +1,7 @@
+{
+  "month": "2026-11",
+  "source": "https://www.nowon.kr/www/user/bbs/BD_selectBbs.do?q_bbsCode=1001",
+  "screenings": [
+    { "venue": "nowon", "dates": ["2026-11-11", "2026-11-12"], "closed": true, "note": "휴관" }
+  ]
+}

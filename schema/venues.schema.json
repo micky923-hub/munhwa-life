@@ -1,0 +1,26 @@
+{
+  "title": "상영관 (data/venues.json)",
+  "type": "object",
+  "required": ["venues"],
+  "additionalProperties": false,
+  "properties": {
+    "notice": { "type": "string" },
+    "venues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "place", "days", "time"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+$" },
+          "name": { "type": "string" },
+          "place": { "type": "string" },
+          "seats": { "type": ["integer", "null"] },
+          "days": { "type": "string" },
+          "time": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" }
+        }
+      }
+    }
+  }
+}

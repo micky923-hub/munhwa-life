@@ -1,0 +1,21 @@
+{
+  "title": "영화 정보 (data/films.json) — 키는 영화 제목",
+  "type": "object",
+  "required": ["films"],
+  "additionalProperties": false,
+  "properties": {
+    "films": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "year": { "type": ["integer", "null"] },
+          "genre": { "type": ["string", "null"] },
+          "cast": { "type": ["string", "null"] },
+          "poster": { "type": ["string", "null"], "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}

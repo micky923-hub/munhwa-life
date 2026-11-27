@@ -36,6 +36,13 @@
               "null"
             ]
           },
+          "trailer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          },
           "poster": {
             "type": [
               "string",

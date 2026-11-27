@@ -125,6 +125,13 @@ h3 { font-size: 1.05rem; margin: 20px 0 10px; color: var(--muted); }
 .row.closed .title { color: var(--faint); font-weight: 500; }
 .row.past { opacity: 0.45; }
 .row.next .date { color: var(--accent); }
+.trailer-btn {
+  margin-top: 6px; padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600;
+  border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); cursor: pointer;
+}
+.trailer { grid-column: 1 / -1; }
+.trailer iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
+.trailer a { display: inline-block; margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
 
 .notice {
   margin-top: 20px; padding: 14px 16px; border-radius: var(--radius);

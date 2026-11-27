@@ -89,6 +89,33 @@
     return img;
   }
 
+  // 예고편: 누르기 전에는 YouTube를 불러오지 않는다. 누르면 그 행 아래에 영상이 열린다.
+  function trailerButton(films, title, rowRef) {
+    const id = title && films[title] && films[title].trailer;
+    if (!id) return null;
+    const btn = el("button", { class: "trailer-btn", type: "button", "aria-expanded": "false" }, "▶ 예고편");
+    btn.addEventListener("click", () => {
+      const row = rowRef();
+      const open = row.querySelector(".trailer");
+      if (open) {
+        open.remove();
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = "▶ 예고편";
+        return;
+      }
+      row.append(el("div", { class: "trailer" },
+        el("iframe", {
+          src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0",
+          title: title + " 예고편", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
+          allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin",
+        }),
+        el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(id), target: "_blank", rel: "noopener" }, "재생이 안 되면 YouTube에서 보기")));
+      btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "✕ 예고편 닫기";
+    });
+    return btn;
+  }
+
   async function loadCheongchun() {
     const [index, venueData, filmData] = await Promise.all([
       getJSON("data/index.json"),
@@ -135,13 +162,16 @@
           if (isNext) nextMarked = true;
           const dateCell = el("div", { class: "date" },
             s.dates.map((d, i) => el(i === 0 ? "span" : "small", {}, md(d) + " " + wd(d))));
+          let li;
           const body = s.closed
             ? el("div", {}, el("div", { class: "title" }, s.note || "휴관"))
             : el("div", {},
                 el("div", { class: "title" }, s.film),
-                el("div", { class: "meta" }, filmMeta(films, s.film)));
+                el("div", { class: "meta" }, filmMeta(films, s.film)),
+                trailerButton(films, s.film, () => li));
           const cls = ["row", s.closed && "closed", past && "past", isNext && "next"].filter(Boolean).join(" ");
-          return el("li", { class: cls }, dateCell, s.closed ? el("div", { class: "poster", "aria-hidden": "true" }, "—") : poster(films, s.film), body);
+          li = el("li", { class: cls }, dateCell, s.closed ? el("div", { class: "poster", "aria-hidden": "true" }, "—") : poster(films, s.film), body);
+          return li;
         });
         const sub = [v.place, v.seats ? v.seats + "석" : null, v.days + " " + v.time].filter(Boolean).join(" · ");
         return el("article", { class: "card" },

@@ -4,10 +4,10 @@
   "use strict";
 
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-  const CATEGORIES = ["공연", "전시", "체험"];
+  const CATEGORIES = ["공연", "전시", "도서관"];
   const ZONES = [
     { id: "nowon", label: "노원구" },
-    { id: "near", label: "인근 구 (도봉·강북·중랑·성북)" },
+    { id: "near", label: "인근 (도봉·강북·중랑·성북·의정부)" },
     { id: "seoul", label: "그 외 서울" },
   ];
 
@@ -243,7 +243,7 @@
         showError($("events"), err);
         return;
       }
-      $("wk-title").textContent = weekendRange(file) + " 서울 무료 행사";
+      $("wk-title").textContent = weekendRange(file) + " 무료 행사";
 
       const last = file.events.filter((e) => e.lastWeekend);
       fill($("wk-last"), last.length

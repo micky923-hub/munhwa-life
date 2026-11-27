@@ -62,17 +62,6 @@
       "url": "https://www.freeinseoul.com/place/museum-seoul-life-history"
     },
     {
-      "category": "체험",
-      "zone": "nowon",
-      "name": "가족 생활사 공작소 (초등생 동반)",
-      "gu": "노원구",
-      "place": "서울생활사박물관",
-      "time": "주말 운영",
-      "reservation": "회차 확인",
-      "lastWeekend": false,
-      "url": "https://www.freeinseoul.com/place/museum-seoul-life-history"
-    },
-    {
       "category": "전시",
       "zone": "nowon",
       "name": "꿈의 스튜디오 노원 《짠! 뒤죽박죽 세계, 뭘 봤지?》",
@@ -154,72 +143,6 @@
       "reservation": "필요 없음",
       "lastWeekend": false,
       "url": "https://www.freeinseoul.com/place/park-seoul-changpowon"
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "공공미술 드로잉 워크숍",
-      "gu": "도봉구",
-      "place": "서울창포원",
-      "period": "11/28(토) 회차",
-      "reservation": "회차 확인",
-      "lastWeekend": false,
-      "url": "https://www.freeinseoul.com/place/park-seoul-changpowon"
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "숲 탐방 〈겨울을 준비하는 숲〉",
-      "gu": "도봉구",
-      "place": "서울창포원",
-      "period": "11/28(토) 마지막",
-      "reservation": "회차 확인",
-      "lastWeekend": true,
-      "url": "https://www.freeinseoul.com/place/park-seoul-changpowon"
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "체험전 〈일상의 무대〉",
-      "gu": "강북구",
-      "place": "서울문화예술교육센터 강북 1층",
-      "time": "화–일 10:00–18:00",
-      "reservation": "안내 없음",
-      "lastWeekend": false,
-      "url": "https://www.sfac.or.kr/opensquare/notice/notice_list.do?cbIdx=955&bcIdx=138037&type="
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "선비체험 / 전래전통놀이",
-      "gu": "강북구",
-      "place": "북서울꿈의숲",
-      "period": "11/28–29 토·일 (마지막 주)",
-      "reservation": "안내 없음",
-      "lastWeekend": true,
-      "url": "https://www.freeinseoul.com/place/park-dream-forest"
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "미디어 체험전 〈반짝 깜빡 사르르〉",
-      "gu": "중랑구",
-      "place": "중랑아트센터",
-      "time": "토요일만 10:00–17:30 (일 휴관)",
-      "reservation": "안내 없음",
-      "lastWeekend": false,
-      "url": "https://www.jnfac.or.kr/art/show/view/16602"
-    },
-    {
-      "category": "체험",
-      "zone": "near",
-      "name": "가족 생태 나들이",
-      "gu": "중랑구",
-      "place": "중랑캠핑숲",
-      "period": "11/28(토) 마지막",
-      "reservation": "회차 확인",
-      "lastWeekend": true,
-      "url": "https://www.freeinseoul.com/place/park-jungnang-camping-forest"
     },
     {
       "category": "전시",
@@ -313,15 +236,57 @@
       "url": "https://www.seoulchildrensmuseum.org/display/displayExhibition28.do"
     },
     {
-      "category": "체험",
-      "zone": "seoul",
-      "name": "가족 프로그램 크리스마스 풍경 만들기",
-      "gu": "은평구",
-      "place": "서울기록원",
-      "period": "11/28(토) 10:30 / 14:00",
-      "reservation": "회차 확인",
+      "category": "도서관",
+      "library": "노원중앙도서관",
+      "zone": "nowon",
+      "name": "권정생 인형극 『장군님과 농부』",
+      "gu": "노원구",
+      "place": "노원중앙도서관 1층 다인정담",
+      "period": "11/28(토)",
+      "time": "11:00–11:30",
+      "reservation": "사전접수 마감, 현장 참여 가능",
       "lastWeekend": false,
-      "url": "https://www.freeinseoul.com/place/culture-seoul-archives"
+      "url": "https://www.nowonlib.kr/CulturalProgramDetail/6894"
+    },
+    {
+      "category": "도서관",
+      "library": "노원중앙도서관",
+      "zone": "nowon",
+      "name": "권정생 인형극 『보리이삭 팰 때』",
+      "gu": "노원구",
+      "place": "노원중앙도서관 1층 다인정담",
+      "period": "11/28(토)",
+      "time": "14:00–14:30",
+      "reservation": "사전접수 마감, 현장 참여 가능",
+      "lastWeekend": false,
+      "url": "https://www.nowonlib.kr/CulturalProgramDetail/6895"
+    },
+    {
+      "category": "도서관",
+      "library": "의정부음악도서관",
+      "zone": "near",
+      "name": "오디오룸 【음악노트】 주간 감상",
+      "gu": "의정부시",
+      "place": "의정부음악도서관 3층 오디오룸",
+      "period": "11/28(토)–11/29(일)",
+      "time": "09:00~ 음반 감상 · 15:00~ 공연 영상 (토: 듀크 엘링턴 1973 / 일: 로저스 & 해머스타인 80주년 콘서트)",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "caution": "곡목·시간 변경 가능",
+      "url": "https://www.uilib.go.kr/music/board/view.do?manage_idx=82&menu_idx=129&board_idx=44268"
+    },
+    {
+      "category": "도서관",
+      "library": "의정부음악도서관",
+      "zone": "near",
+      "name": "뮤직홀 자동연주 피아노 감상회",
+      "gu": "의정부시",
+      "place": "의정부음악도서관 3층 뮤직홀",
+      "period": "11/28(토)–11/29(일)",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "caution": "시간 확인 필요",
+      "url": "https://www.uilib.go.kr/music/module/calendarManage/index.do?menu_idx=23"
     }
   ]
 }

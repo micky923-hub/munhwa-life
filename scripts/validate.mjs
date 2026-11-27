@@ -101,6 +101,10 @@ for (const f of wkFiles) {
   if (data.weekend + ".json" !== f) fail(rel, `파일 이름과 weekend("${data.weekend}")가 다름`);
   const day = new Date(data.weekend + "T00:00:00Z").getUTCDay();
   if (day !== 6) fail(rel, `${data.weekend} 는 토요일이 아님`);
+  (data.events || []).forEach((e, i) => {
+    if (e.category === "도서관" && !e.library) fail(rel, `events[${i}]: 도서관 행사는 library(도서관 이름)가 필요`);
+    if (e.library && e.category !== "도서관") fail(rel, `events[${i}]: library가 있으면 category는 "도서관"`);
+  });
 }
 for (const w of index?.weekend?.weekends || []) {
   if (!wkFiles.includes(w + ".json")) fail("data/index.json", `목차의 ${w} 파일(${wkDir}/${w}.json)이 없음`);

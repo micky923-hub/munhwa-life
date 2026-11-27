@@ -15,7 +15,7 @@
 | 파일 | 내용 |
 |---|---|
 | `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). 거의 안 바뀜 |
-| `data/films.json` | 영화 제목 → `{info, poster}`. `info`는 "2015 · 미국 코미디 드라마 (로버트 드 니로, 앤 해서웨이)"처럼 화면에 그대로 나오는 한 줄. 포스터는 위키백과 등 `https://` 이미지 주소, 없으면 `null`(화면에 🎬). `trailer`는 YouTube 예고편 영상 번호 11자(예 `bwylOLy5ir0`, 주소 전체가 아님), 없으면 `null`(버튼 안 보임) |
+| `data/films.json` | 영화 제목 → `{info, trailer, trailerChannel}`. `info`는 "2015 · 미국 코미디 드라마 (로버트 드 니로, 앤 해서웨이)"처럼 화면에 그대로 나오는 한 줄. **포스터는 저작권 때문에 넣지 않는다**(화면은 예고편 미리보기 그림이나 제목 카드). `trailer`는 YouTube 예고편 영상 번호 11자(주소 전체가 아님), 없으면 `null`. `trailerChannel`은 그 영상을 올린 채널 이름 |
 | `data/cheongchun/YYYY-MM.json` | 그 달 상영 목록 |
 | `data/weekend/YYYY-MM-DD.json` | 그 주말 무료 행사. 파일 이름은 **토요일** 날짜 |
 | `data/index.json` | 있는 달·주말 목록과 마지막 업데이트 날짜 |
@@ -26,7 +26,9 @@
 
 1. `data/cheongchun/<다음달>.json` 작성. 휴관은 `{"venue": "...", "dates": [...], "closed": true, "note": "휴관"}`.
 2. 새 영화는 `data/films.json`에 추가 (이미 있는 영화는 그대로 재사용).
-   - 예고편은 YouTube에서 "<제목> <연도> 예고편"으로 찾아 배급사·공식 채널의 한국어 예고편을 고른다. 다른 사이트 재생이 막힌 영상은 안 된다: `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<번호>` 가 200이면 쓰고, 401·404면 다른 영상을 찾거나 `null`.
+   - 예고편은 **배급사·제작사·극장·영화제·방송사의 공식 채널** 영상만 쓴다. 개인이 올린 영상, 예고편 모음 채널은 쓰지 않는다. 공식 영상이 없으면 `null`(화면에 제목 카드가 나옴).
+   - 확인: `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<번호>` 가 200이어야 하고(401·404면 다른 사이트 재생이 막힌 것), 응답의 `author_name`을 `trailerChannel`에 그대로 적는다.
+   - 영화사 포스터, 블로그·기관 사이트의 사진이나 설명 글을 그대로 가져오지 않는다. 사실 정보(날짜·제목·장소)만 옮기고 출처 링크를 단다.
 3. `data/index.json`의 `cheongchun.months`에 달 추가, `cheongchun.updated`를 오늘 날짜로.
 4. `node scripts/validate.mjs` 통과 → 커밋 → main에 push.
 

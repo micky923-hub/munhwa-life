@@ -65,6 +65,11 @@ const venues = validate("data/venues.json", "venues");
 const films = validate("data/films.json", "films");
 const venueIds = new Set((venues?.venues || []).map((v) => v.id));
 const filmTitles = new Set(Object.keys(films?.films || {}));
+// 포스터는 저작권 때문에 쓰지 않는다. 예고편은 공식 채널 영상만 쓰고 채널 이름을 함께 적는다.
+for (const [title, f] of Object.entries(films?.films || {})) {
+  if (f && "poster" in f) fail("data/films.json", `${title}: poster는 쓰지 않습니다(저작권). 항목을 지워 주세요`);
+  if (f && f.trailer && !f.trailerChannel) fail("data/films.json", `${title}: 예고편에는 trailerChannel(공식 채널 이름)이 필요`);
+}
 
 // 청춘극장 월 파일
 const ccDir = "data/cheongchun";

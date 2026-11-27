@@ -80,27 +80,35 @@
     return s;
   }
 
-  function poster(films, title) {
-    const f = title && films[title];
-    const fallback = () => el("div", { class: "poster", "aria-hidden": "true" }, "🎬");
-    if (!f || !f.poster) return fallback();
-    const img = el("img", { class: "poster", src: f.poster, alt: title + " 포스터", loading: "lazy", referrerpolicy: "no-referrer" });
-    img.addEventListener("error", () => img.replaceWith(fallback()));
+  // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 색을 입힌 제목 카드.
+  // 포스터는 저작권 때문에 쓰지 않는다.
+  function titleCard(title) {
+    let h = 0;
+    for (const ch of title || "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return el("div", { class: "thumb card-" + (h % 6), "aria-hidden": "true" }, el("span", {}, title || "🎬"));
+  }
+
+  function thumbImage(id, title) {
+    const img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", () => img.closest(".thumb").replaceWith(titleCard(title)));
     return img;
   }
 
-  // 예고편: 누르기 전에는 YouTube를 불러오지 않는다. 누르면 그 행 아래에 영상이 열린다.
-  function trailerButton(films, title, rowRef) {
-    const id = title && films[title] && films[title].trailer;
-    if (!id) return null;
-    const btn = el("button", { class: "trailer-btn", type: "button", "aria-expanded": "false" }, "▶ 예고편");
+  // interactive=false: 홈 화면처럼 링크 안에 들어가는 경우(그림만)
+  function filmThumb(films, title, rowRef, interactive) {
+    const f = title && films[title];
+    const id = f && f.trailer;
+    if (!id) return titleCard(title);
+    if (!interactive) return el("span", { class: "thumb", "aria-hidden": "true" }, thumbImage(id, title), el("span", { class: "play" }, "▶"));
+    const btn = el("button", { class: "thumb", type: "button", "aria-expanded": "false", "aria-label": title + " 예고편 보기" },
+      thumbImage(id, title), el("span", { class: "play" }, "▶"));
     btn.addEventListener("click", () => {
       const row = rowRef();
       const open = row.querySelector(".trailer");
       if (open) {
         open.remove();
         btn.setAttribute("aria-expanded", "false");
-        btn.textContent = "▶ 예고편";
+        btn.setAttribute("aria-label", title + " 예고편 보기");
         return;
       }
       row.append(el("div", { class: "trailer" },
@@ -109,9 +117,13 @@
           title: title + " 예고편", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
           allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin",
         }),
-        el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(id), target: "_blank", rel: "noopener" }, "재생이 안 되면 YouTube에서 보기")));
+        el("p", { class: "trailer-note" },
+          f.trailerChannel ? "영상: " + f.trailerChannel + " 공식 채널 · " : "",
+          el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(id), target: "_blank", rel: "noopener" }, "YouTube에서 보기"),
+          " · ",
+          el("button", { type: "button", class: "linklike", onclick: () => btn.click() }, "닫기"))));
       btn.setAttribute("aria-expanded", "true");
-      btn.textContent = "✕ 예고편 닫기";
+      btn.setAttribute("aria-label", title + " 예고편 닫기");
     });
     return btn;
   }
@@ -168,9 +180,9 @@
             : el("div", {},
                 el("div", { class: "title" }, s.film),
                 el("div", { class: "meta" }, filmMeta(films, s.film)),
-                trailerButton(films, s.film, () => li));
+                films[s.film] && films[s.film].trailer ? el("div", { class: "hint" }, "그림을 누르면 예고편이 나와요") : null);
           const cls = ["row", s.closed && "closed", past && "past", isNext && "next"].filter(Boolean).join(" ");
-          li = el("li", { class: cls }, dateCell, s.closed ? el("div", { class: "poster", "aria-hidden": "true" }, "—") : poster(films, s.film), body);
+          li = el("li", { class: cls }, dateCell, s.closed ? el("div", { class: "thumb blank", "aria-hidden": "true" }, "—") : filmThumb(films, s.film, () => li, true), body);
           return li;
         });
         const sub = [v.place, v.seats ? v.seats + "석" : null, v.days + " " + v.time].filter(Boolean).join(" · ");
@@ -214,7 +226,7 @@
         el("article", { class: "card" },
           el("div", { class: "row" },
             el("div", { class: "date" }, md(date) + " " + wd(date), el("small", {}, s.time || v.time)),
-            poster(data.films, s.film),
+            filmThumb(data.films, s.film, null, false),
             el("div", {},
               el("div", { class: "title" }, s.film),
               el("div", { class: "meta" }, v.name)))));

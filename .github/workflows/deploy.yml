@@ -38,6 +38,8 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html cheongchun.html weekend.html outing.html seoul.html robots.txt assets data _site/
+          # 배포마다 CSS·JS 주소에 버전을 붙여, 휴대폰이 예전 파일을 붙잡고 있지 않게 한다
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -6,7 +6,7 @@
 ## 규칙
 
 - 빌드 도구·패키지 없음. HTML·CSS·JavaScript 파일만 쓴다.
-- **자동 수집 작업은 `data/` 아래 JSON만 바꾼다.** `*.html`, `assets/`, `schema/`, `scripts/`, `.github/`는 건드리지 않는다.
+- **자동 수집 작업은 `data/` 아래 JSON만 바꾼다.** `*.html`, `assets/`, `schema/`, `scripts/`, `.github/`, `harness/`(블루엠 하네스 설치본), `harness.config.json`은 건드리지 않는다.
 - 데이터를 바꾼 뒤에는 반드시 `node scripts/validate.mjs`를 실행해 통과해야 커밋한다. main에 올라가면 GitHub Actions가 같은 검사를 다시 하고, 통과할 때만 배포한다.
 - 날짜는 모두 `YYYY-MM-DD`, 시간은 `HH:MM`(서울 시각).
 

@@ -20,11 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: 데이터 형식 검사
         run: node scripts/validate.mjs
+      - name: 블루엠 하네스 관문 (기본·디자인·홈페이지 검사)
+        run: bash harness/checks/gate.sh
 
   build:
     # 검사를 통과한 main 브랜치만 배포합니다. 검사에서 걸리면 이전 사이트가 그대로 남습니다.

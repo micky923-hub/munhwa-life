@@ -1,0 +1,27 @@
+{
+  "harnessType": "homepage",
+  "siteDir": ".",
+  "buildCommand": "",
+  "branches": [
+    "main"
+  ],
+  "launched": false,
+  "languages": {
+    "ko": ""
+  },
+  "pages": [
+    "",
+    "cheongchun.html",
+    "weekend.html",
+    "outing.html",
+    "seoul.html"
+  ],
+  "devices": [
+    "mobile",
+    "desktop"
+  ],
+  "devDocs": {
+    "enabled": true,
+    "design": []
+  }
+}

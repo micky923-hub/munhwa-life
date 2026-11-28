@@ -77,6 +77,13 @@ const places = validate("data/places.json", "places");
 const inNowon = (o) => o.lat == null || (o.lat > 37.6 && o.lat < 37.7 && o.lng > 127.0 && o.lng < 127.12);
 for (const v of venues?.venues || []) if (!inNowon(v)) fail("data/venues.json", `${v.name}: 좌표(lat, lng)가 노원구 밖`);
 for (const p of places?.places || []) if (!inNowon(p)) fail("data/places.json", `${p.name}: 좌표(lat, lng)가 노원구 밖`);
+// 서울 축제·전시·공연: 노원과 이웃 동네(도봉·강북·중랑·성북)는 주말 행사에서 다루므로 넣지 않는다.
+const seoul = validate("data/seoul.json", "seoul");
+for (const [i, e] of (seoul?.events || []).entries()) {
+  if (e.start > e.end) fail("data/seoul.json", `events[${i}]: start가 end보다 늦음`);
+  if (["노원구", "도봉구", "강북구", "중랑구", "성북구"].includes(e.gu)) fail("data/seoul.json", `events[${i}]: ${e.gu}는 주말 행사(노원·이웃 동네)에서 다룸`);
+  if (e.lat != null && !(e.lat > 37.4 && e.lat < 37.72 && e.lng > 126.75 && e.lng < 127.2)) fail("data/seoul.json", `events[${i}]: 좌표가 서울 밖`);
+}
 const venueIds = new Set((venues?.venues || []).map((v) => v.id));
 const filmTitles = new Set(Object.keys(films?.films || {}));
 // 포스터는 저작권 때문에 쓰지 않는다. 예고편은 공식 채널 영상만 쓰고 채널 이름을 함께 적는다.
@@ -144,4 +151,4 @@ if (errors.length) {
   console.error(`데이터 검사 실패 (${errors.length}건):\n- ` + errors.join("\n- "));
   process.exit(1);
 }
-console.log(`데이터 검사 통과: 상영표 ${ccFiles.length}개월, 주말 ${wkFiles.length}개, 영화 ${filmTitles.size}편, 나들이 ${(places?.places || []).length}곳`);
+console.log(`데이터 검사 통과: 상영표 ${ccFiles.length}개월, 주말 ${wkFiles.length}개, 영화 ${filmTitles.size}편, 나들이 ${(places?.places || []).length}곳, 서울 행사 ${(seoul?.events || []).length}개`);

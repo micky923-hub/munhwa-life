@@ -37,7 +37,7 @@ jobs:
       - name: 사이트 파일 모으기
         run: |
           mkdir _site
-          cp -r index.html cheongchun.html weekend.html outing.html robots.txt assets data _site/
+          cp -r index.html cheongchun.html weekend.html outing.html seoul.html robots.txt assets data _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

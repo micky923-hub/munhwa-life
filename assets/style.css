@@ -115,7 +115,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 메뉴: 휴대폰은 아래쪽 탭, 넓은 화면은 위쪽 ---------- */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface); border-top: 1px solid var(--border);
@@ -127,12 +127,12 @@ button { font: inherit; color: inherit; }
 .nav svg { width: 26px; height: 26px; }
 .nav a[aria-current="page"] { color: var(--brand); }
 body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
-@media (min-width: 760px) {
+@media (min-width: 980px) {
   body { padding-bottom: 0; }
   .nav {
     position: static; display: flex; gap: 4px; height: auto; padding: 0; background: none; border: 0;
   }
-  .nav a { flex-direction: row; gap: 8px; padding: 10px 16px; border-radius: 999px; font-size: 1rem; }
+  .nav a { flex-direction: row; gap: 8px; padding: 10px 14px; border-radius: 999px; font-size: 1rem; white-space: nowrap; }
   .nav svg { width: 20px; height: 20px; }
   .nav a[aria-current="page"] { background: var(--brand-soft); }
 }
@@ -376,3 +376,9 @@ footer .maker { font-weight: 700; color: var(--text); }
 .map-credit { color: var(--faint); font-size: 1rem; margin: 8px 0 0; }
 :root[data-theme="dark"] .map-frame iframe { filter: brightness(0.85); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .map-frame iframe { filter: brightness(0.85); } }
+
+/* ---------- 서울 행사 ---------- */
+.seoul-event .event-title { font-size: 1.3rem; line-height: 1.35; }
+.event-line { margin: 4px 0 0; font-size: 1rem; }
+.map-more { margin-top: 8px; }
+.map-more[open] .map-box { margin-top: 4px; }

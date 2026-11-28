@@ -530,6 +530,55 @@
     $("checked").textContent = day ? day + "에 확인한 정보예요." : "";
   }
 
+  // ---------- 서울 행사 ----------
+  const SEOUL_TABS = ["전체", "축제·행사", "전시·공연"];
+  function fmtDay(iso) {
+    return (iso.slice(0, 4) !== TODAY.slice(0, 4) ? iso.slice(0, 4) + "년 " : "") + monthOf(iso) + "월 " + dayOf(iso) + "일";
+  }
+
+  function seoulCard(e) {
+    const left = daysBetween(TODAY, e.end);
+    const notYet = e.start > TODAY;
+    const mapSlot = el("div", {});
+    const more = e.lat != null ? el("details", { class: "film-more map-more" },
+      el("summary", {}, "약도 보기"), mapSlot) : el("p", { class: "place-note" }, "여러 곳에서 열려요. 장소는 자세히 보기에서 확인하세요.");
+    if (e.lat != null) more.addEventListener("toggle", () => {
+      if (more.open && !mapSlot.firstChild) mapSlot.append(mapBox({ lat: e.lat, lng: e.lng, mapQuery: e.mapQuery || e.place }, e.mapQuery || e.place));
+    });
+    return el("article", { class: "card seoul-event" },
+      el("div", { class: "chips" },
+        el("span", { class: "chip" }, e.category),
+        e.fee ? el("span", { class: "chip" + (e.fee === "무료" ? "" : " warn") }, e.fee) : null,
+        notYet ? el("span", { class: "chip new" }, fmtDay(e.start) + " 시작")
+          : left <= 7 ? el("span", { class: "chip last" }, left <= 0 ? "오늘 끝나요" : fmtDay(e.end) + "까지, 곧 끝나요") : null,
+        e.caution && e.caution !== e.fee ? el("span", { class: "chip warn" }, e.caution) : null),
+      el("h2", { class: "event-title" }, e.name),
+      el("p", { class: "place-addr" }, e.gu + " · " + e.place),
+      el("p", { class: "event-line" }, fmtDay(e.start) + " – " + fmtDay(e.end)),
+      e.time ? el("p", { class: "event-line" }, e.time) : null,
+      more,
+      el("p", { class: "place-source" }, el("a", { href: e.url, target: "_blank", rel: "noopener" }, "자세히 보기 (비짓서울)")));
+  }
+
+  async function renderSeoulPage() {
+    const data = await getJSON("data/seoul.json");
+    const live = (data.events || []).filter((e) => e.end >= TODAY)
+      .sort((a, b) => (a.category === b.category ? 0 : a.category === "축제·행사" ? -1 : 1) || a.end.localeCompare(b.end));
+    let current = "전체";
+    function draw() {
+      fill($("seoul-tabs"), SEOUL_TABS.map((t) => {
+        const n = t === "전체" ? live.length : live.filter((e) => e.category === t).length;
+        return el("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(t === current), onclick: () => { current = t; draw(); } },
+          t, el("span", { class: "count" }, String(n)));
+      }));
+      const list = live.filter((e) => current === "전체" || e.category === current);
+      fill($("seoul-events"), list.length ? el("div", { class: "grid" }, list.map(seoulCard)) : el("p", { class: "empty" }, "지금 열리는 행사가 없어요."));
+    }
+    draw();
+    const day = checkedDay(data.updated);
+    fill($("checked"), day ? day + "에 확인한 정보예요. " : null, data.source ? ["출처: ", el("a", { href: data.source, target: "_blank", rel: "noopener" }, "비짓서울 전시·공연·축제·행사")] : null);
+  }
+
   // ---------- 시작 ----------
   setupChrome();
   const page = document.body.dataset.page;
@@ -537,6 +586,8 @@
     loadCheongchun().then(renderCheongchunPage).catch((err) => showError($("venues"), err));
   } else if (page === "weekend") {
     loadWeekendIndex().then(renderWeekendPage).catch((err) => showError($("events"), err));
+  } else if (page === "seoul") {
+    renderSeoulPage().catch((err) => showError($("seoul-events"), err));
   } else if (page === "outing") {
     renderOutingPage().catch((err) => showError($("places"), err));
   } else if (page === "home") {

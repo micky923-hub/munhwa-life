@@ -409,3 +409,5 @@ footer .maker { font-weight: 700; color: var(--text); }
 .cal-more[open] > summary { background: var(--brand-soft); }
 .cal-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cal-list { margin-top: 12px; }
+
+footer .copyright { text-align: center; margin: 0; }

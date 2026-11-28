@@ -400,8 +400,7 @@
           nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
         past.length ? el("details", { class: "past-list" },
           el("summary", {}, "지난 상영 " + past.length + "개 보기"),
-          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null,
-        v.lat != null ? [el("h3", { class: "place-h" }, "약도"), mapBox(v, v.name)] : null));
+          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null));
   }
 
   function renderCheongchunPage(data) {

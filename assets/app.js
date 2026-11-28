@@ -579,6 +579,27 @@
     fill($("checked"), day ? day + "에 확인한 정보예요. " : null, data.source ? ["출처: ", el("a", { href: data.source, target: "_blank", rel: "noopener" }, "비짓서울 전시·공연·축제·행사")] : null);
   }
 
+  // 홈: 서울 행사 4개 — 축제 먼저, 그다음 곧 끝나는 전시 순
+  async function renderHomeSeoul() {
+    const data = await getJSON("data/seoul.json");
+    const live = (data.events || []).filter((e) => e.end >= TODAY && e.start <= TODAY)
+      .sort((a, b) => (a.category === b.category ? 0 : a.category === "축제·행사" ? -1 : 1) || a.end.localeCompare(b.end))
+      .slice(0, 4);
+    fill($("home-seoul"), live.length ? el("div", { class: "grid" }, live.map((e) => {
+      const left = daysBetween(TODAY, e.end);
+      return el("a", { class: "card-link", href: "seoul.html" },
+        el("article", { class: "card event" },
+          el("div", { class: "chips" },
+            el("span", { class: "chip" }, e.category),
+            left <= 7 ? el("span", { class: "chip last" }, left <= 0 ? "오늘 끝나요" : fmtDay(e.end) + "까지") : null),
+          el("h3", {}, e.name),
+          el("p", { class: "line" }, e.gu + " · " + e.place),
+          el("p", { class: "line" }, fmtDay(e.start) + " – " + fmtDay(e.end)),
+          el("span", { class: "chev", "aria-hidden": "true" }, "›")));
+    })) : el("p", { class: "empty" }, "지금 열리는 서울 행사가 없어요."));
+    return data;
+  }
+
   // ---------- 시작 ----------
   setupChrome();
   const page = document.body.dataset.page;
@@ -594,10 +615,12 @@
     Promise.allSettled([
       loadCheongchun().then(renderHomeCheongchun).catch((err) => { showError($("home-cheongchun"), err); throw err; }),
       renderHomeWeekend().catch((err) => { showError($("home-weekend"), err); throw err; }),
-    ]).then(([cc, wk]) => {
+      renderHomeSeoul().catch((err) => { showError($("home-seoul"), err); throw err; }),
+    ]).then(([cc, wk, se]) => {
       const a = cc.status === "fulfilled" && checkedDay(cc.value.index.cheongchun.updated);
       const b = wk.status === "fulfilled" && checkedDay(wk.value.weekend.updated);
-      $("checked").textContent = [a && "청춘극장 " + a, b && "주말 행사 " + b].filter(Boolean).join(", ") + (a || b ? "에 확인한 정보예요." : "");
+      const c = se.status === "fulfilled" && checkedDay(se.value.updated);
+      $("checked").textContent = [a && "청춘극장 " + a, b && "주말 행사 " + b, c && "서울 행사 " + c].filter(Boolean).join(", ") + (a || b || c ? "에 확인한 정보예요." : "");
     });
   }
 })();

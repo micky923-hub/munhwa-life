@@ -382,3 +382,6 @@ footer .maker { font-weight: 700; color: var(--text); }
 .event-line { margin: 4px 0 0; font-size: 1rem; }
 .map-more { margin-top: 8px; }
 .map-more[open] .map-box { margin-top: 4px; }
+
+/* 홈: 서울 행사 칸 (두 칸 아래 전체 너비) */
+@media (min-width: 1000px) { .home-seoul .grid { grid-template-columns: repeat(4, 1fr); } }

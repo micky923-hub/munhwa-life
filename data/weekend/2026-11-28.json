@@ -86,18 +86,6 @@
       "url": "https://www.nowonarts.kr/channels/performance/programs/1093"
     },
     {
-      "category": "공연",
-      "zone": "nowon",
-      "name": "제11회 어효선 동요 음악회",
-      "gu": "노원구",
-      "place": "노원어린이극장",
-      "period": "11/29(일)",
-      "reservation": "안내 없음",
-      "lastWeekend": false,
-      "caution": "무료 여부 확인 필요",
-      "url": "https://www.nowonarts.kr/channels/performance/programs/1092"
-    },
-    {
       "category": "전시",
       "zone": "near",
       "name": "《기계적 시선: 접촉하여 보기》",
@@ -223,45 +211,6 @@
       "reservation": "안내 없음",
       "lastWeekend": true,
       "url": "https://www.sfac.or.kr/opensquare/notice/notice_list.do?bcIdx=139023"
-    },
-    {
-      "category": "전시",
-      "zone": "seoul",
-      "name": "그림책 작업실: 사소하고 특별한",
-      "gu": "광진구",
-      "place": "서울상상나라",
-      "time": "10:00–17:00",
-      "reservation": "안내 없음",
-      "lastWeekend": false,
-      "url": "https://www.seoulchildrensmuseum.org/display/displayExhibition28.do"
-    },
-    {
-      "category": "도서관",
-      "library": "노원중앙도서관",
-      "zone": "nowon",
-      "name": "권정생 인형극 『장군님과 농부』",
-      "gu": "노원구",
-      "place": "노원중앙도서관 1층 다인정담",
-      "period": "11/28(토)",
-      "time": "11:00–11:30",
-      "reservation": "사전접수 마감, 현장 참여 가능",
-      "lastWeekend": false,
-      "url": "https://www.nowonlib.kr/CulturalProgramDetail/6894",
-      "kind": "공연"
-    },
-    {
-      "category": "도서관",
-      "library": "노원중앙도서관",
-      "zone": "nowon",
-      "name": "권정생 인형극 『보리이삭 팰 때』",
-      "gu": "노원구",
-      "place": "노원중앙도서관 1층 다인정담",
-      "period": "11/28(토)",
-      "time": "14:00–14:30",
-      "reservation": "사전접수 마감, 현장 참여 가능",
-      "lastWeekend": false,
-      "url": "https://www.nowonlib.kr/CulturalProgramDetail/6895",
-      "kind": "공연"
     },
     {
       "category": "도서관",

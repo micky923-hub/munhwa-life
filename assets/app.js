@@ -147,6 +147,23 @@
       f.synopsis ? el("p", { class: "synopsis" }, f.synopsis) : null);
   }
 
+  // 약도: OpenStreetMap 지도(열쇠 없이 쓸 수 있음). 손가락으로 끌다가 지도가 움직이지 않게 그림처럼 고정하고,
+  // 크게 보거나 길을 찾을 때는 카카오맵으로 보낸다.
+  function mapBox(o, label) {
+    if (o.lat == null || o.lng == null) return null;
+    const dLat = 0.0028, dLng = 0.0042;
+    const bbox = [o.lng - dLng, o.lat - dLat, o.lng + dLng, o.lat + dLat].map((n) => n.toFixed(5)).join(",");
+    const src = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + o.lat + "," + o.lng;
+    const q = encodeURIComponent(o.mapQuery || label);
+    return el("div", { class: "map-box" },
+      el("div", { class: "map-frame" },
+        el("iframe", { src, title: label + " 약도", loading: "lazy", tabindex: "-1", "aria-hidden": "true", referrerpolicy: "no-referrer" })),
+      el("div", { class: "map-links" },
+        el("a", { class: "action-btn", href: "https://map.kakao.com/link/search/" + q, target: "_blank", rel: "noopener" }, "카카오맵에서 크게 보기"),
+        el("a", { class: "action-btn ghost", href: "https://map.kakao.com/link/to/" + encodeURIComponent(label) + "," + o.lat + "," + o.lng, target: "_blank", rel: "noopener" }, "길찾기")),
+      el("p", { class: "map-credit" }, "지도: ", el("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener" }, "© OpenStreetMap 기여자")));
+  }
+
   // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 제목 카드.
   // 포스터는 저작권 때문에 쓰지 않는다.
   function titleCard(title) {
@@ -284,7 +301,8 @@
           nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
         past.length ? el("details", { class: "past-list" },
           el("summary", {}, "지난 상영 " + past.length + "개 보기"),
-          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null));
+          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null,
+        v.lat != null ? [el("h3", { class: "place-h" }, "약도"), mapBox(v, v.name)] : null));
   }
 
   function renderCheongchunPage(data) {
@@ -496,9 +514,9 @@
       list("볼거리", p.highlights),
       list("가는 길", p.access),
       p.parking ? el("p", { class: "place-note" }, "주차: " + p.parking) : null,
-      el("div", { class: "place-actions" },
-        p.mapQuery ? el("a", { class: "action-btn", href: "https://map.kakao.com/link/search/" + encodeURIComponent(p.mapQuery), target: "_blank", rel: "noopener" }, "지도에서 보기") : null,
-        p.phone ? el("a", { class: "action-btn ghost", href: "tel:" + p.phone.replace(/-/g, "") }, "전화 문의 " + p.phone) : null),
+      p.lat != null ? [el("h3", { class: "place-h" }, "약도"), mapBox(p, p.name)] : null,
+      p.phone ? el("div", { class: "place-actions" },
+        el("a", { class: "action-btn ghost", href: "tel:" + p.phone.replace(/-/g, "") }, "전화 문의 " + p.phone)) : null,
       p.phoneLabel ? el("p", { class: "place-note" }, "문의: " + p.phoneLabel) : null,
       el("p", { class: "place-source" }, "출처: ", el("a", { href: p.source, target: "_blank", rel: "noopener" }, p.sourceLabel || "원문 보기"), " · " + checkedDay(p.checked) + " 확인"));
   }

@@ -52,6 +52,15 @@
           "time": {
             "type": "string",
             "pattern": "^\\d{2}:\\d{2}$"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "mapQuery": {
+            "type": "string"
           }
         }
       }

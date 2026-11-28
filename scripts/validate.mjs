@@ -73,6 +73,10 @@ const places = validate("data/places.json", "places");
     if (p.summary && p.summary.length > 120) fail("data/places.json", `${p.name}: summary는 120자 이내로 (지금 ${p.summary.length}자)`);
   }
 }
+// 약도 좌표는 노원구 근처여야 한다(잘못 적으면 엉뚱한 곳이 나온다).
+const inNowon = (o) => o.lat == null || (o.lat > 37.6 && o.lat < 37.7 && o.lng > 127.0 && o.lng < 127.12);
+for (const v of venues?.venues || []) if (!inNowon(v)) fail("data/venues.json", `${v.name}: 좌표(lat, lng)가 노원구 밖`);
+for (const p of places?.places || []) if (!inNowon(p)) fail("data/places.json", `${p.name}: 좌표(lat, lng)가 노원구 밖`);
 const venueIds = new Set((venues?.venues || []).map((v) => v.id));
 const filmTitles = new Set(Object.keys(films?.films || {}));
 // 포스터는 저작권 때문에 쓰지 않는다. 예고편은 공식 채널 영상만 쓰고 채널 이름을 함께 적는다.

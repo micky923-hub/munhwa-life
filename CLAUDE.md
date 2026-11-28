@@ -18,7 +18,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). 거의 안 바뀜 |
+| `data/venues.json` | 상영관 3곳 (`nowon`, `junggye`, `bukseoul`). `short`는 화면에 붙는 약칭(구청·중계·북서울), `area`는 동네. 거의 안 바뀜 |
 | `data/films.json` | 영화 제목 → `{info, director, cast, synopsis, trailer, trailerChannel}`. `info`는 "2015 · 미국 코미디 드라마"처럼 연도·나라·장르 한 줄(출연은 `cast`에 따로). `director`는 감독, `cast`는 주연 2~4명을 쉼표로("로버트 드 니로, 앤 해서웨이"). `synopsis`는 결말을 밝히지 않는 2~3문장·150자 이내 줄거리. 모르면 각각 `null`. **포스터는 저작권 때문에 넣지 않는다**(화면은 예고편 미리보기 그림이나 제목 카드). `trailer`는 YouTube 예고편 영상 번호 11자(주소 전체가 아님), 없으면 `null`. `trailerChannel`은 그 영상을 올린 채널 이름 |
 | `data/cheongchun/YYYY-MM.json` | 그 달 상영 목록 |
 | `data/weekend/YYYY-MM-DD.json` | 그 주말 무료 행사. 파일 이름은 **토요일** 날짜 |

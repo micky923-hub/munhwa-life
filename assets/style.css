@@ -187,16 +187,42 @@ h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
 .card-link:hover .card { border-color: var(--brand); }
 
 /* ---------- 청춘극장 ---------- */
-.venue + .venue { margin-top: 16px; }
-.venue-head .sub { color: var(--muted); font-size: 1rem; margin: 4px 0 0; }
-.venue-head .tag { display: inline-block; margin-left: 6px; font-size: 0.9rem; font-weight: 700; color: var(--brand); }
+/* 상영관 구분: 색을 상영관마다 나누지 않고, 이름 띠·약칭·요일로 구분한다(9곳까지 늘어도 같은 규칙). */
+.venue-tag {
+  display: inline-flex; align-items: center; height: 1.6em; padding: 0 0.55em; margin-right: 0.45em;
+  border-radius: 6px; background: var(--brand); color: var(--on-brand);
+  font-size: max(0.78em, 16px); font-weight: 800; letter-spacing: 0; vertical-align: 0.12em; white-space: nowrap;
+}
+.venue-jump { padding: 6px 18px 8px; margin-bottom: 32px; }
+.jump-title { margin: 10px 0 2px; font-size: 1rem; font-weight: 800; color: var(--muted); }
+.venue-jump ul { list-style: none; margin: 0; padding: 0; }
+.venue-jump li + li { border-top: 1px solid var(--border); }
+.venue-jump a {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0;
+  color: var(--text); text-decoration: none;
+}
+.jump-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.jump-name { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+.jump-days { color: var(--text); font-size: 1rem; }
+.jump-next { flex: none; color: var(--brand); font-weight: 700; font-size: 1rem; text-align: right; }
+
+.venue { padding: 0; overflow: hidden; border-color: var(--border); scroll-margin-top: 76px; }
+.venue + .venue { margin-top: 32px; }
+.venue-head { background: var(--brand-soft); padding: 18px 18px 16px; border-bottom: 1px solid var(--border); }
+.venue-head h2 { font-size: 1.625rem; line-height: 1.3; }
+.venue-days { margin: 6px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.venue-head .sub { color: var(--muted); font-size: 1rem; margin: 2px 0 0; }
+.venue-body { padding: 4px 18px 18px; }
+.venue-body > .empty { margin-top: 16px; }
 .feature { margin-top: 16px; }
-.feature-label { font-size: 1rem; font-weight: 800; color: var(--accent); margin: 0 0 8px; }
+.feature-label { font-size: 1rem; font-weight: 800; color: var(--muted); margin: 0 0 8px; }
+.feature.soonest .feature-label { color: var(--accent); }
 .feature .thumb { width: 100%; border-radius: var(--radius-sm); }
 .feature .thumb .play { width: 64px; height: 64px; font-size: 26px; }
 .feature .thumb > span:only-child { font-size: 1.6rem; padding: 16px; -webkit-line-clamp: 2; }
-.feature-when { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin: 12px 0 0; letter-spacing: -0.01em; }
-.feature-title { font-size: 1.3rem; font-weight: 800; margin: 2px 0 0; letter-spacing: -0.02em; line-height: 1.35; }
+.feature-when { font-size: 1.2rem; font-weight: 800; color: var(--text); margin: 12px 0 0; letter-spacing: -0.01em; }
+.feature.soonest .feature-when { color: var(--accent); }
+.feature-title { font-size: 1.2rem; font-weight: 800; margin: 2px 0 0; letter-spacing: -0.02em; line-height: 1.35; }
 .feature-meta { color: var(--muted); margin: 2px 0 0; font-size: 1rem; }
 
 .credits { margin: 6px 0 0; font-size: 1rem; color: var(--text); font-weight: 600; line-height: 1.5; }

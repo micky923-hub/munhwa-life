@@ -225,42 +225,66 @@
     return li;
   }
 
-  function venueCard(v, items, films, nextMonth) {
-    const timeText = fmtTime(v.time);
+  // 상영관마다 그 달 상영을 나눈다: 지난 것 / 다음 하나 / 나머지
+  function splitScreenings(items) {
     const past = items.filter((s) => s.dates.every((d) => d < TODAY));
     const coming = items.filter((s) => !past.includes(s));
     const next = coming.find((s) => !s.closed);
-    const rest = coming.filter((s) => s !== next);
+    return { past, coming, next, rest: coming.filter((s) => s !== next) };
+  }
+  const nextDate = (s) => s && s.dates.find((d) => d >= TODAY);
+  const venueDays = (v) => "매주 " + (v.days || "") + " " + fmtTime(v.time);
 
-    const head = el("div", { class: "venue-head" },
-      el("h2", {}, v.name),
-      el("p", { class: "sub" }, [v.place, v.seats ? v.seats + "석" : null, (v.days || "") + " " + timeText].filter(Boolean).join(" · ")));
+  // 맨 위 바로가기: 세 곳을 한 줄씩 보여 주고, 누르면 그 상영관으로 내려간다.
+  function venueJump(venues, byVenue) {
+    return el("nav", { class: "card venue-jump", "aria-label": "상영관 바로가기" },
+      el("p", { class: "jump-title" }, "상영관 " + venues.length + "곳"),
+      el("ul", {}, venues.map((v) => {
+        const { next, coming } = splitScreenings(byVenue[v.id]);
+        const d = nextDate(next);
+        return el("li", {}, el("a", { href: "#v-" + v.id },
+          el("span", { class: "jump-main" },
+            el("span", { class: "jump-name" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name),
+            el("span", { class: "jump-days" }, venueDays(v))),
+          el("span", { class: "jump-next" }, d ? "다음 " + fmtDate(d) : (coming.length ? "" : "이 달 끝"), el("span", { "aria-hidden": "true" }, " ›"))));
+      })));
+  }
+
+  function venueCard(v, items, films, nextMonth, soonest) {
+    const timeText = fmtTime(v.time);
+    const { past, coming, next, rest } = splitScreenings(items);
+
+    const head = el("header", { class: "venue-head" },
+      el("h2", {}, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name),
+      el("p", { class: "venue-days" }, venueDays(v)),
+      el("p", { class: "sub" }, [v.area, v.place, v.seats ? v.seats + "석" : null].filter(Boolean).join(" · ")));
 
     let feature = null;
     if (next) {
       const dates = next.dates.filter((d) => d >= TODAY);
       const media = el("div", { class: "feature-media" });
       media.append(filmThumb(films, next.film, () => media, { interactive: true, big: true }));
-      feature = el("div", { class: "feature" },
-        el("p", { class: "feature-label" }, "다음 상영"),
+      // 주황은 화면 전체에서 가장 가까운 상영 하나에만 쓴다.
+      feature = el("div", { class: "feature" + (next === soonest ? " soonest" : "") },
+        el("p", { class: "feature-label" }, next === soonest ? "가장 가까운 상영" : "이곳 다음 상영"),
         media,
         el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
         el("p", { class: "feature-title" }, next.film),
         el("p", { class: "feature-meta" }, filmMeta(films, next.film)),
-        filmCredits(films, next.film) ? el("p", { class: "credits" }, filmCredits(films, next.film)) : null,
-        films[next.film] && films[next.film].synopsis ? el("p", { class: "synopsis" }, films[next.film].synopsis) : null);
+        filmMore(films, next.film));
     }
 
-    return el("article", { class: "card venue" },
+    return el("article", { class: "card venue", id: "v-" + v.id, "aria-label": v.name },
       head,
-      feature,
-      rest.length ? [el("p", { class: "list-label" }, next ? "그다음 상영" : "이 달 상영"), el("ul", { class: "rows" }, rest.map((s) => screeningRow(s, films, false, timeText)))] : null,
-      !items.length ? el("p", { class: "empty", style: "margin-top:12px" }, "이 달 상영 정보가 아직 없어요.") : null,
-      !coming.length && items.length ? el("p", { class: "empty", style: "margin-top:12px" }, "이 달 상영은 모두 끝났어요.",
-        nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
-      past.length ? el("details", { class: "past-list" },
-        el("summary", {}, "지난 상영 " + past.length + "개 보기"),
-        el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null);
+      el("div", { class: "venue-body" },
+        feature,
+        rest.length ? [el("p", { class: "list-label" }, next ? "그다음 상영" : "이 달 상영"), el("ul", { class: "rows" }, rest.map((s) => screeningRow(s, films, false, timeText)))] : null,
+        !items.length ? el("p", { class: "empty" }, "이 달 상영 정보가 아직 없어요.") : null,
+        !coming.length && items.length ? el("p", { class: "empty" }, "이 달 상영은 모두 끝났어요.",
+          nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
+        past.length ? el("details", { class: "past-list" },
+          el("summary", {}, "지난 상영 " + past.length + "개 보기"),
+          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null));
   }
 
   function renderCheongchunPage(data) {
@@ -285,8 +309,14 @@
       const file = monthFiles[months.indexOf(current)];
       const after = months[months.indexOf(current) + 1];
       const nextMonth = after ? { label: monthLabel(after), go: () => { current = after; draw(); window.scrollTo(0, 0); } } : null;
-      fill($("venues"), venues.map((v) => venueCard(v,
-        file.screenings.filter((s) => s.venue === v.id).sort((a, b) => a.dates[0].localeCompare(b.dates[0])), films, nextMonth)));
+      const byVenue = Object.fromEntries(venues.map((v) => [v.id,
+        file.screenings.filter((s) => s.venue === v.id).sort((a, b) => a.dates[0].localeCompare(b.dates[0]))]));
+      const nexts = venues.map((v) => ({ v, s: splitScreenings(byVenue[v.id]).next })).filter((x) => x.s);
+      nexts.sort((a, b) => nextDate(a.s).localeCompare(nextDate(b.s)) || (a.v.time || "").localeCompare(b.v.time || ""));
+      const soonest = nexts.length ? nexts[0].s : null;
+      fill($("venues"),
+        venues.length > 1 ? venueJump(venues, byVenue) : null,
+        venues.map((v) => venueCard(v, byVenue[v.id], films, nextMonth, soonest)));
 
       const day = checkedDay(index.cheongchun.updated);
       fill($("checked"),
@@ -323,7 +353,7 @@
           el("div", {},
             el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
             el("div", { class: "title" }, s.film),
-            el("div", { class: "meta" }, v.name)));
+            el("div", { class: "meta" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name)));
       })))));
     return data;
   }

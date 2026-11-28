@@ -322,6 +322,230 @@
       el("p", { class: "place-note" }, "아이폰·기타 달력에 넣으면 하루 전에 알림이 와요."));
   }
 
+  // ---------- 내 기록 (봤어요·갔어요) ----------
+  // 서버가 없으므로 기록은 이 브라우저(localStorage)에만 저장한다. 다른 기기로 옮길 때는 내 기록 화면의 파일 내려받기·불러오기.
+  // 기록 하나 = 다녀온 날 하나: {id, key, kind, title, place, date, time, memo, url, saved}
+  // key는 같은 영화·행사를 묶는 이름(영화는 제목, 행사는 이름+장소, 서울 행사는 주소, 나들이는 장소 id).
+  const REC_KEY = "munhwa-records-v1";
+  let recCache = null;
+  let recBroken = false;
+  function loadRecords() {
+    if (recCache) return recCache;
+    try {
+      const raw = JSON.parse(localStorage.getItem(REC_KEY) || "[]");
+      recCache = Array.isArray(raw) ? raw.filter(validRecord) : [];
+    } catch (e) { recCache = []; recBroken = true; }
+    return recCache;
+  }
+  function saveRecords(list) {
+    recCache = list;
+    try { localStorage.setItem(REC_KEY, JSON.stringify(list)); recBroken = false; return true; }
+    catch (e) { recBroken = true; return false; }
+  }
+  function validRecord(r) {
+    return r && typeof r.id === "string" && typeof r.key === "string" && typeof r.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date || "");
+  }
+  const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const recordsFor = (key) => loadRecords().filter((r) => r.key === key).sort((a, b) => b.date.localeCompare(a.date));
+
+  // 표시가 바뀌면 같은 key를 쓰는 버튼·도장을 모두 다시 그린다.
+  const watchers = new Set();
+  function watch(node, key, paint) {
+    watchers.add({ node, key, paint });
+    paint();
+    return node;
+  }
+  function changed() {
+    // 화면을 다시 그리며 빠진 버튼은 버린다(바뀌는 때는 늘 사람이 누른 뒤라 화면은 이미 다 그려져 있다).
+    for (const w of [...watchers]) {
+      if (!w.node.isConnected) { watchers.delete(w); continue; }
+      w.paint();
+    }
+    if (onRecordsChanged) onRecordsChanged();
+  }
+  let onRecordsChanged = null;
+
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const CIRCLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>';
+
+  function lastVisitText(recs) {
+    return fmtDate(recs[0].date) + (recs.length > 1 ? " 외 " + (recs.length - 1) + "번" : "");
+  }
+
+  // 카드에 붙는 「봤어요」·「갔어요」 버튼. 누르면 날짜·메모 창이 열린다.
+  function markButton(item) {
+    const btn = el("button", { type: "button", class: "mark-btn" });
+    btn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); openMarkDialog(item); });
+    return watch(btn, item.key, () => {
+      const recs = recordsFor(item.key);
+      btn.classList.toggle("on", recs.length > 0);
+      btn.innerHTML = recs.length ? CHECK : CIRCLE;
+      btn.append(document.createTextNode(recs.length ? item.verb + " · " + lastVisitText(recs) : item.verb));
+      btn.setAttribute("aria-label", recs.length ? item.title + " — " + item.verb + ", " + lastVisitText(recs) + ". 눌러서 고치기" : item.title + " " + item.verb + " 표시하기");
+    });
+  }
+  // 버튼을 달지 않는 곳(홈, 다가오는 상영)에는 다녀온 것만 도장으로 보여 준다.
+  function markChip(key, label) {
+    const chip = el("span", { class: "chip done" });
+    return watch(chip, key, () => {
+      const recs = recordsFor(key);
+      chip.hidden = !recs.length;
+      chip.textContent = recs.length ? "✓ " + label : "";
+    });
+  }
+
+  // 아래쪽에 잠깐 뜨는 알림(지운 뒤 되돌리기)
+  let toastTimer = null;
+  function toast(text, undo) {
+    const old = document.querySelector(".toast");
+    if (old) old.remove();
+    clearTimeout(toastTimer);
+    const box = el("div", { class: "toast", role: "status" }, el("span", {}, text),
+      undo ? el("button", { type: "button", onclick: () => { undo(); box.remove(); } }, "되돌리기") : null);
+    document.body.append(box);
+    toastTimer = setTimeout(() => box.remove(), 7000);
+  }
+
+  function removeRecord(r) {
+    if (!window.confirm(fmtDate(r.date) + " 「" + r.title + "」 기록을 지울까요?")) return false;
+    const list = loadRecords();
+    const at = list.findIndex((x) => x.id === r.id);
+    if (at < 0) return false;
+    saveRecords(list.filter((x) => x.id !== r.id));
+    changed();
+    toast("기록을 지웠어요.", () => {
+      const now = loadRecords();
+      if (!now.some((x) => x.id === r.id)) { now.splice(Math.min(at, now.length), 0, r); saveRecords(now); changed(); }
+    });
+    return true;
+  }
+
+  function dialogShell(title, ...body) {
+    const dlg = el("dialog", { class: "mark-dialog", "aria-label": title },
+      el("div", { class: "dlg-head" },
+        el("h2", {}, title),
+        el("button", { type: "button", class: "dlg-x", "aria-label": "닫기", onclick: () => dlg.close() }, "×")),
+      el("div", { class: "dlg-body" }, body));
+    dlg.addEventListener("close", () => dlg.remove());
+    document.body.append(dlg);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    return dlg;
+  }
+
+  // 같은 영화·행사의 기록 목록 + "한 번 더" / 처음이면 바로 입력 창
+  function openMarkDialog(item) {
+    const recs = recordsFor(item.key);
+    if (!recs.length) return openRecordForm(item, null);
+    const dlg = dialogShell(item.title,
+      el("p", { class: "dlg-sub" }, "내 기록 " + recs.length + "개"),
+      el("ul", { class: "dlg-recs" }, recs.map((r) => el("li", {},
+        el("div", {}, el("strong", {}, fmtDate(r.date) + (r.time ? " " + fmtTime(r.time) : "")),
+          r.place ? el("div", { class: "dlg-place" }, r.place) : null,
+          r.memo ? el("div", { class: "dlg-memo" }, "“" + r.memo + "”") : null),
+        el("div", { class: "dlg-row-btns" },
+          el("button", { type: "button", class: "action-btn ghost small", onclick: () => { dlg.close(); openRecordForm(item, r); } }, "고치기"),
+          el("button", { type: "button", class: "action-btn ghost small danger", onclick: () => { if (removeRecord(r)) dlg.close(); } }, "지우기"))))),
+      el("div", { class: "dlg-actions" },
+        item.choices && !item.choices.some((c) => !recs.some((r) => r.date === c.date)) ? null
+          : el("button", { type: "button", class: "action-btn", onclick: () => { dlg.close(); openRecordForm(item, null); } }, item.verb === "봤어요" ? "한 번 더 봤어요" : "한 번 더 갔어요"),
+        el("button", { type: "button", class: "action-btn ghost", onclick: () => dlg.close() }, "닫기")));
+    return dlg;
+  }
+
+  // 날짜·메모 입력 창. rec가 있으면 고치기.
+  function openRecordForm(item, rec) {
+    const err = el("p", { class: "dlg-err", role: "alert" });
+    let pick;
+    let choiceSel = null;
+    if (item.choices && item.choices.length) {
+      // 영화: 상영 회차 중에서 고른다
+      // 새로 남길 때는 이미 남긴 회차를 빼고 보여 준다(같은 회차가 두 번 쌓이지 않게).
+      const taken = new Set(recordsFor(item.key).filter((r) => !rec || r.id !== rec.id).map((r) => r.date));
+      let opts = item.choices.filter((c) => !taken.has(c.date));
+      if (!opts.length) opts = item.choices;
+      if (rec && !opts.some((c) => c.date === rec.date)) opts = [{ date: rec.date, time: rec.time, place: rec.place }, ...opts];
+      const def = rec ? rec.date : opts[0].date;
+      if (opts.length === 1) {
+        pick = el("p", { class: "dlg-fixed" }, fmtDate(opts[0].date) + " " + fmtTime(opts[0].time) + " · " + opts[0].place);
+        choiceSel = () => opts[0];
+      } else {
+        const sel = el("select", { id: "rec-date", class: "dlg-input" }, opts.map((c, i) =>
+          el("option", { value: String(i), selected: c.date === def }, fmtDate(c.date) + " " + fmtTime(c.time))));
+        pick = [el("label", { for: "rec-date" }, "본 날"), sel];
+        choiceSel = () => opts[Number(sel.value)];
+      }
+    } else {
+      const input = el("input", { type: "date", id: "rec-date", class: "dlg-input", required: true,
+        min: item.min || null, max: item.max || TODAY, value: rec ? rec.date : item.defaultDate || TODAY });
+      pick = [el("label", { for: "rec-date" }, item.verb === "봤어요" ? "본 날" : "다녀온 날"), input,
+        item.min ? el("p", { class: "dlg-hint" }, fmtDate(item.min) + "부터 고를 수 있어요.") : null];
+      choiceSel = () => ({ date: input.value, time: null, place: item.place });
+    }
+    const memo = el("input", { type: "text", id: "rec-memo", class: "dlg-input", maxlength: "60", autocomplete: "off",
+      placeholder: "예: 아내랑 같이, 눈물 남", value: rec ? rec.memo || "" : "" });
+
+    const save = () => {
+      const c = choiceSel();
+      const max = item.max || TODAY;
+      if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) { err.textContent = "날짜를 골라 주세요."; return; }
+      if (c.date > max) { err.textContent = "앞으로의 날짜는 고를 수 없어요. " + fmtDate(max) + "까지 고를 수 있어요."; return; }
+      if (item.min && c.date < item.min && !(rec && rec.date === c.date)) { err.textContent = fmtDate(item.min) + "부터 고를 수 있어요."; return; }
+      const list = loadRecords();
+      const data = { key: item.key, kind: item.kind, title: item.title, place: c.place || item.place || null,
+        date: c.date, time: c.time || null, memo: memo.value.trim().slice(0, 60) || null, url: item.url || null, verb: item.verb };
+      if (rec) {
+        const i = list.findIndex((x) => x.id === rec.id);
+        if (i >= 0) list[i] = Object.assign({}, list[i], data, { place: c.place || rec.place || data.place });
+      } else {
+        list.push(Object.assign({ id: newId(), saved: TODAY }, data));
+      }
+      if (!saveRecords(list)) { err.textContent = "이 브라우저에서는 기록을 저장할 수 없어요. 개인정보 보호(시크릿) 모드인지 확인해 주세요."; return; }
+      changed();
+      dlg.close();
+      toast(rec ? "기록을 고쳤어요." : "내 기록에 남겼어요 · " + fmtDate(c.date));
+    };
+
+    const dlg = dialogShell(rec ? "기록 고치기" : item.title + " — " + item.verb,
+      rec ? el("p", { class: "dlg-sub" }, item.title) : null,
+      el("form", { class: "dlg-form", onsubmit: (ev) => { ev.preventDefault(); save(); } },
+        el("div", { class: "dlg-field" }, pick),
+        el("div", { class: "dlg-field" }, el("label", { for: "rec-memo" }, "한 줄 메모 ", el("span", { class: "dlg-opt" }, "(안 써도 돼요)")), memo),
+        err,
+        el("div", { class: "dlg-actions" },
+          el("button", { type: "submit", class: "action-btn" }, "저장"),
+          rec ? el("button", { type: "button", class: "action-btn ghost danger", onclick: () => { if (removeRecord(rec)) dlg.close(); } }, "지우기") : null,
+          el("button", { type: "button", class: "action-btn ghost", onclick: () => dlg.close() }, "취소"))));
+    return dlg;
+  }
+
+  // 항목 만들기: 영화(상영 회차에서 고름), 주말 행사, 서울 행사, 나들이
+  const filmKey = (title) => "film:" + title;
+  function filmItem(s, v) {
+    const time = s.time || (v && v.time);
+    const place = v ? v.name : null;
+    const choices = s.dates.filter((d) => d <= TODAY).map((d) => ({ date: d, time, place })).reverse();
+    return { key: filmKey(s.film), kind: "영화", verb: "봤어요", title: s.film, place, choices, defaultDate: choices.length ? choices[0].date : null };
+  }
+  function filmMark(s, v) {
+    const item = filmItem(s, v);
+    return el("div", { class: "mark-slot" }, item.choices.length ? markButton(item) : markChip(item.key, "본 영화"));
+  }
+  const eventKey = (e) => "event:" + e.name + "|" + (e.place || "");
+  function weekendItem(e, sat) {
+    let def = TODAY;
+    if (sat && sat <= TODAY) def = TODAY <= addDays(sat, 1) ? TODAY : sat;
+    return { key: eventKey(e), kind: e.category, verb: "갔어요", title: e.name, place: [e.gu, e.place].filter(Boolean).join(" · "), url: e.url, defaultDate: def };
+  }
+  const seoulKey = (e) => "seoul:" + (e.url || e.name);
+  function seoulItem(e) {
+    const max = e.end < TODAY ? e.end : TODAY;
+    return { key: seoulKey(e), kind: e.category, verb: "갔어요", title: e.name, place: e.gu + " · " + e.place, url: e.url, min: e.start, max, defaultDate: max };
+  }
+  const placeKey = (p) => "place:" + p.id;
+  function placeItem(p) {
+    return { key: placeKey(p), kind: "나들이", verb: "갔어요", title: p.name, place: p.area, url: "outing.html#p-" + p.id, defaultDate: TODAY };
+  }
+
   function screeningRow(s, films, past, timeText, v) {
     let li;
     if (s.closed) {
@@ -336,7 +560,8 @@
         el("div", { class: "meta" }, filmMeta(films, s.film)),
         el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
         filmMore(films, s.film),
-        !past && v ? calPanel(v, s.film, s.dates, s.time || v.time) : null));
+        !past && v ? calPanel(v, s.film, s.dates, s.time || v.time) : null,
+        filmMark(s, v)));
     return li;
   }
 
@@ -387,7 +612,8 @@
         el("p", { class: "feature-meta" }, filmMeta(films, next.film)),
         el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
         filmMore(films, next.film),
-        calPanel(v, next.film, next.dates, next.time || v.time));
+        calPanel(v, next.film, next.dates, next.time || v.time),
+        filmMark(next, v));
     }
 
     return el("article", { class: "card venue", id: "v-" + v.id, "aria-label": v.name },
@@ -400,7 +626,7 @@
           nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
         past.length ? el("details", { class: "past-list" },
           el("summary", {}, "지난 상영 " + past.length + "개 보기"),
-          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText)))) : null));
+          el("ul", { class: "rows" }, past.map((s) => screeningRow(s, films, true, timeText, v)))) : null));
   }
 
   function renderCheongchunPage(data) {
@@ -472,7 +698,8 @@
             el("div", { class: "title" }, s.film),
             el("div", { class: "meta" }, ["영화", filmMeta(data.films, s.film)].filter(Boolean).join(" · ")),
             el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
-            el("div", { class: "meta venue-line" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name)));
+            el("div", { class: "meta venue-line" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name),
+            el("div", { class: "mark-slot" }, markChip(filmKey(s.film), "본 영화"))));
       })))));
     return data;
   }
@@ -498,17 +725,25 @@
   }
   const NO_INFO = /^(안내 없음|정보 없음|없음|-)$/;
 
-  function eventCard(e) {
-    const card = el("article", { class: "card event" },
-      el("div", { class: "chips" },
-        el("span", { class: "chip" }, e.category === "도서관" && e.kind ? "도서관 · " + e.kind : e.category),
-        e.lastWeekend && el("span", { class: "chip last" }, "이번 주말이 마지막"),
-        e.caution && el("span", { class: "chip warn" }, e.caution)),
-      el("h3", {}, e.name),
+  // sat가 있으면(주말 행사 화면) 「갔어요」 버튼을 단다. 버튼이 있는 카드는 제목 링크를 카드 전체로 넓혀 그대로 어디를 눌러도 열린다.
+  function eventCard(e, sat) {
+    const markable = typeof sat === "string";
+    const chips = el("div", { class: "chips" },
+      el("span", { class: "chip" }, e.category === "도서관" && e.kind ? "도서관 · " + e.kind : e.category),
+      e.lastWeekend && el("span", { class: "chip last" }, "이번 주말이 마지막"),
+      e.caution && el("span", { class: "chip warn" }, e.caution),
+      markable ? null : markChip(eventKey(e), "갔어요"));
+    const body = [
       (e.gu || e.place) && el("p", { class: "line" }, [e.gu, e.place].filter(Boolean).join(" · ")),
       (e.period || e.time) && el("p", { class: "line" }, [e.period, fmtTime(e.time)].filter(Boolean).join(" · ")),
       e.reservation && !NO_INFO.test(e.reservation.trim()) && el("p", { class: "line" }, el("strong", {}, "예약 "), e.reservation),
-      e.url && el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+      e.url && el("span", { class: "chev", "aria-hidden": "true" }, "›")];
+    if (markable) {
+      return el("article", { class: "card event" + (e.url ? " stretch" : "") }, chips,
+        el("h3", {}, e.url ? el("a", { class: "stretch-link", href: e.url, target: "_blank", rel: "noopener" }, e.name) : e.name),
+        body, el("div", { class: "mark-slot" }, markButton(weekendItem(e, sat))));
+    }
+    const card = el("article", { class: "card event" }, chips, el("h3", {}, e.name), body);
     return e.url ? el("a", { class: "card-link", href: e.url, target: "_blank", rel: "noopener" }, card) : card;
   }
 
@@ -562,7 +797,7 @@
       const sections = ZONES.map((z) => {
         const list = inCat.filter((e) => e.zone === z.id);
         if (!list.length) return null;
-        return el("section", { class: "zone" }, el("h2", {}, z.label), el("div", { class: "grid three" }, list.map(eventCard)));
+        return el("section", { class: "zone" }, el("h2", {}, z.label), el("div", { class: "grid three" }, list.map((e) => eventCard(e, file.weekend))));
       }).filter(Boolean);
       fill($("events"), sections.length ? sections : el("p", { class: "empty" }, "이 분류에는 이번 주말 행사가 없어요."));
 
@@ -593,7 +828,7 @@
     for (let i = 0; picks.length < 4 && buckets.some((b) => b.length > i); i++) {
       for (const b of buckets) if (b[i] && picks.length < 4) picks.push(b[i]);
     }
-    fill($("home-weekend"), weekendStale(weekends), picks.length ? el("div", { class: "grid" }, picks.map(eventCard))
+    fill($("home-weekend"), weekendStale(weekends), picks.length ? el("div", { class: "grid" }, picks.map((e) => eventCard(e)))
       : el("p", { class: "empty" }, "이번 주말 행사가 아직 없어요."));
     return index;
   }
@@ -621,6 +856,7 @@
       p.phone ? el("div", { class: "place-actions" },
         el("a", { class: "action-btn ghost", href: "tel:" + p.phone.replace(/-/g, "") }, "전화 문의 " + p.phone)) : null,
       p.phoneLabel ? el("p", { class: "place-note" }, "문의: " + p.phoneLabel) : null,
+      el("div", { class: "mark-slot" }, markButton(placeItem(p))),
       el("p", { class: "place-source" }, "출처: ", el("a", { href: p.source, target: "_blank", rel: "noopener" }, p.sourceLabel || "원문 보기"), " · " + checkedDay(p.checked) + " 확인"));
   }
 
@@ -660,6 +896,7 @@
       el("p", { class: "event-line" }, fmtDay(e.start) + " – " + fmtDay(e.end)),
       e.time ? el("p", { class: "event-line" }, e.time) : null,
       more,
+      el("div", { class: "mark-slot" }, notYet ? markChip(seoulKey(e), "갔어요") : markButton(seoulItem(e))),
       el("p", { class: "place-source" }, el("a", { href: e.url, target: "_blank", rel: "noopener" }, "자세히 보기 (비짓서울)")));
   }
 
@@ -696,13 +933,128 @@
         el("article", { class: "card event" },
           el("div", { class: "chips" },
             el("span", { class: "chip" }, e.category),
-            left <= 7 ? el("span", { class: "chip last" }, left <= 0 ? "오늘 끝나요" : fmtDay(e.end) + "까지") : null),
+            left <= 7 ? el("span", { class: "chip last" }, left <= 0 ? "오늘 끝나요" : fmtDay(e.end) + "까지") : null,
+            markChip(seoulKey(e), "갔어요")),
           el("h3", {}, e.name),
           el("p", { class: "line" }, e.gu + " · " + e.place),
           el("p", { class: "line" }, fmtDay(e.start) + " – " + fmtDay(e.end)),
           el("span", { class: "chev", "aria-hidden": "true" }, "›")));
     })) : el("p", { class: "empty" }, "지금 열리는 서울 행사가 없어요."));
     return data;
+  }
+
+  // ---------- 내 기록 화면 ----------
+  const KIND_ORDER = ["영화", "공연", "전시", "도서관", "축제·행사", "전시·공연", "나들이"];
+  const kindUnit = (k) => (k === "영화" ? "편" : "번");
+
+  function recordItem(r) {
+    // 기록에서 바로 고칠 때: 날짜는 오늘까지 자유롭게
+    return { key: r.key, kind: r.kind, verb: r.verb || (r.kind === "영화" ? "봤어요" : "갔어요"), title: r.title, place: r.place, url: r.url, max: TODAY };
+  }
+
+  function exportRecords() {
+    const list = loadRecords();
+    const body = JSON.stringify({ app: "nowon-munhwa", version: 1, exported: TODAY, records: list }, null, 2);
+    const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+    const a = el("a", { href: url, download: "노원문화달력-내기록-" + TODAY + ".json" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast("기록 " + list.length + "개를 파일로 내려받았어요.");
+  }
+
+  function importRecords(file, report) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let incoming;
+      try {
+        const data = JSON.parse(reader.result);
+        incoming = Array.isArray(data) ? data : data && data.records;
+        if (!Array.isArray(incoming)) throw new Error("형식");
+      } catch (e) {
+        report("이 파일은 노원 문화달력 기록 파일이 아니에요. 「기록 내려받기」로 받은 파일을 골라 주세요.", true);
+        return;
+      }
+      const list = loadRecords();
+      const have = new Set(list.map((r) => r.id));
+      let added = 0;
+      for (const r of incoming) {
+        if (!validRecord(r) || have.has(r.id)) continue;
+        list.push({ id: r.id, key: r.key, kind: String(r.kind || ""), title: r.title, place: r.place || null, date: r.date,
+          time: r.time || null, memo: r.memo ? String(r.memo).slice(0, 60) : null, url: r.url || null, verb: r.verb || null, saved: r.saved || TODAY });
+        have.add(r.id);
+        added++;
+      }
+      if (!saveRecords(list)) { report("이 브라우저에서는 기록을 저장할 수 없어요.", true); return; }
+      changed();
+      report(added ? "새 기록 " + added + "개를 더했어요. (이미 있던 기록은 그대로 두었어요)" : "더할 새 기록이 없어요. 이미 모두 들어 있어요.");
+    };
+    reader.onerror = () => report("파일을 읽지 못했어요.", true);
+    reader.readAsText(file);
+  }
+
+  function renderRecordsPage() {
+    let year = null;
+    const status = el("p", { class: "backup-status", role: "status" });
+    const report = (text, bad) => { status.textContent = text; status.classList.toggle("bad", !!bad); };
+    const fileInput = el("input", { type: "file", accept: ".json,application/json", class: "visually-hidden", id: "rec-file",
+      onchange: (ev) => { const f = ev.target.files[0]; if (f) importRecords(f, report); ev.target.value = ""; } });
+    fill($("rec-backup"),
+      el("h2", {}, "기록 옮기기·보관하기"),
+      el("p", { class: "place-note" }, "기록은 지금 쓰는 이 휴대폰(이 브라우저)에만 저장돼요. 다른 기기에서 보거나, 휴대폰을 바꾸거나, 사이트 데이터를 지워도 되살릴 수 있게 가끔 파일로 받아 두세요."),
+      el("div", { class: "place-actions" },
+        el("button", { type: "button", class: "action-btn", onclick: exportRecords }, "기록 내려받기"),
+        el("label", { class: "action-btn ghost", for: "rec-file" }, "기록 불러오기"), fileInput),
+      status,
+      el("details", { class: "film-more" }, el("summary", {}, "다른 기기로 옮기는 법"),
+        el("ol", { class: "place-list" },
+          el("li", {}, "이 화면에서 「기록 내려받기」를 눌러 파일을 받아요."),
+          el("li", {}, "그 파일을 카카오톡 「나와의 채팅」 등으로 다른 기기에 보내요."),
+          el("li", {}, "다른 기기에서 이 화면을 열고 「기록 불러오기」로 그 파일을 골라요. 이미 있는 기록은 겹치지 않아요."))));
+
+    function draw() {
+      const all = [...loadRecords()].sort((a, b) => b.date.localeCompare(a.date) || (b.time || "").localeCompare(a.time || ""));
+      if (recBroken && !document.querySelector(".rec-broken")) {
+        const warn = staleBox("이 브라우저는 기록 저장이 막혀 있어요. 개인정보 보호(시크릿) 모드에서는 기록이 남지 않아요.");
+        warn.classList.add("rec-broken");
+        $("rec-summary").before(warn);
+      }
+      if (!all.length) {
+        fill($("rec-summary"));
+        fill($("rec-list"), el("div", { class: "empty rec-empty" },
+          el("p", {}, "아직 기록이 없어요."),
+          el("p", {}, "청춘극장 영화 아래 「봤어요」, 주말 행사·서울 행사·나들이 카드의 「갔어요」를 누르면 여기에 날짜순으로 모여요.")));
+        return;
+      }
+      const years = [...new Set(all.map((r) => r.date.slice(0, 4)))];
+      if (!years.includes(year)) year = years.includes(TODAY.slice(0, 4)) ? TODAY.slice(0, 4) : years[0];
+      const inYear = all.filter((r) => r.date.startsWith(year));
+      const counts = {};
+      for (const r of inYear) counts[r.kind] = (counts[r.kind] || 0) + 1;
+      const rank = (k) => (KIND_ORDER.includes(k) ? KIND_ORDER.indexOf(k) : 99);
+      const kinds = Object.keys(counts).sort((a, b) => rank(a) - rank(b));
+      fill($("rec-summary"),
+        years.length > 1 ? el("div", { class: "tabs", role: "tablist", "aria-label": "해 고르기" }, years.map((y) =>
+          el("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(y === year), onclick: () => { year = y; draw(); } }, y + "년"))) : null,
+        el("div", { class: "card rec-sum" },
+          el("p", { class: "rec-sum-title" }, year + "년 내 문화 기록 ", el("strong", {}, inYear.length + "번")),
+          el("ul", { class: "rec-counts" }, kinds.map((k) => el("li", {}, el("span", {}, k), el("strong", {}, counts[k] + kindUnit(k)))))));
+
+      const months = [...new Set(inYear.map((r) => r.date.slice(0, 7)))];
+      fill($("rec-list"), months.map((m) => el("section", { class: "rec-month" },
+        el("h2", {}, monthLabel(m)),
+        el("ul", { class: "rec-rows" }, inYear.filter((r) => r.date.startsWith(m)).map((r) => el("li", { class: "card rec-row" },
+          el("div", { class: "rec-date" }, el("span", { class: "rec-day" }, dayOf(r.date)), el("span", { class: "rec-wd" }, wd(r.date))),
+          el("div", { class: "rec-main" },
+            el("div", { class: "chips" }, el("span", { class: "chip" }, r.kind || "기록"),
+              r.time ? el("span", { class: "chip" }, fmtTime(r.time)) : null),
+            el("p", { class: "rec-title" }, r.url ? el("a", { href: r.url, target: r.url.startsWith("http") ? "_blank" : null, rel: "noopener" }, r.title) : r.title),
+            r.place ? el("p", { class: "rec-place" }, r.place) : null,
+            r.memo ? el("p", { class: "rec-memo" }, "“" + r.memo + "”") : null),
+          el("button", { type: "button", class: "action-btn ghost small", "aria-label": fmtDate(r.date) + " " + r.title + " 기록 고치기",
+            onclick: () => openRecordForm(recordItem(r), r) }, "고치기")))))));
+    }
+    onRecordsChanged = draw;
+    draw();
   }
 
   // ---------- 시작 ----------
@@ -714,6 +1066,8 @@
     loadWeekendIndex().then(renderWeekendPage).catch((err) => showError($("events"), err));
   } else if (page === "seoul") {
     renderSeoulPage().catch((err) => showError($("seoul-events"), err));
+  } else if (page === "records") {
+    renderRecordsPage();
   } else if (page === "outing") {
     renderOutingPage().catch((err) => showError($("places"), err));
   } else if (page === "home") {

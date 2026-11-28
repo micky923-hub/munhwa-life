@@ -390,3 +390,13 @@ footer .maker { font-weight: 700; color: var(--text); }
 
 /* 홈: 서울 행사 칸 (두 칸 아래 전체 너비) */
 @media (min-width: 1000px) { .home-seoul .grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* 정보 오래됨 알림 */
+.stale { margin: 12px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--warn); font-size: 1rem; line-height: 1.6; }
+.stale strong { font-weight: 800; }
+
+/* 달력에 넣기 */
+.cal-list { display: grid; gap: 12px; margin-top: 4px; }
+.cal-date { margin: 0 0 6px; font-weight: 700; }
+.cal-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-btns .action-btn { border: 0; font: inherit; font-weight: 800; cursor: pointer; }

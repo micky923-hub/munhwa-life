@@ -95,6 +95,37 @@
     fill(target, el("p", { class: "error" }, "정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. (" + err.message + ")"));
   }
 
+  // ---------- 정보 오래됨 경고 ----------
+  // 자동 업데이트가 빠져도 모르고 지나가지 않도록, 있어야 할 파일이 없으면 위에 알린다.
+  const weekdayOf = (iso) => new Date(iso + "T00:00:00Z").getUTCDay();
+  function thisSaturday() {
+    const d = weekdayOf(TODAY);
+    return d === 0 ? addDays(TODAY, -1) : addDays(TODAY, 6 - d);
+  }
+  function staleBox(text) {
+    return el("p", { class: "stale", role: "status" }, el("strong", {}, "알림 "), text);
+  }
+  function weekendStale(weekends) {
+    const sat = thisSaturday();
+    if (weekends.includes(sat)) return null;
+    const last = weekends[weekends.length - 1];
+    const lastText = last ? " 지금 보이는 것은 " + fmtDate(last) + " 주말 정보예요." : "";
+    if (weekdayOf(TODAY) === 1) return staleBox("이번 주말(" + fmtDate(sat) + ") 행사는 오늘 아침에 채워질 예정이에요." + lastText);
+    return staleBox("이번 주말(" + fmtDate(sat) + ") 행사 정보가 아직 없어요. 월요일 자동 업데이트가 빠진 것 같아요." + lastText);
+  }
+  function cheongchunStale(months) {
+    const m = TODAY.slice(0, 7);
+    if (months.includes(m)) return null;
+    const day = Number(TODAY.slice(8, 10));
+    if (day <= 3) return staleBox(monthOf(TODAY) + "월 상영표를 찾는 중이에요. 구청 공지가 나오면 3일까지 매일 아침 다시 확인해요.");
+    return staleBox(monthOf(TODAY) + "월 상영표가 아직 없어요. 구청 공지가 늦거나 자동 업데이트가 빠졌을 수 있어요. 문의 02-2116-7193");
+  }
+  function seoulStale(updated) {
+    if (!updated) return null;
+    const age = Math.round((Date.parse(TODAY) - Date.parse(updated)) / 86400000);
+    return age > 8 ? staleBox("서울 행사 정보가 " + age + "일 전 것이에요. 월요일 자동 업데이트가 빠진 것 같아요. 끝난 행사는 자동으로 숨겨져요.") : null;
+  }
+
   // ---------- 위쪽 바: 로고 날짜, 테마 버튼 ----------
   const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
@@ -235,7 +266,57 @@
     return { index, venues: venueData.venues, notice: venueData.notice, films: filmData.films || {}, months, monthFiles };
   }
 
-  function screeningRow(s, films, past, timeText) {
+  // ---------- 내 달력에 넣기 (청춘극장) ----------
+  // 서버 없이 화면에서 바로 만든다: 구글 캘린더 링크, 아이폰 등은 달력 파일(.ics, 하루 전 알림 포함).
+  const pad = (n) => String(n).padStart(2, "0");
+  function utcStamp(dateIso, hhmm, plusHours) {
+    const [y, m, d] = dateIso.split("-").map(Number);
+    const [hh, mm] = (hhmm || "14:00").split(":").map(Number);
+    const t = new Date(Date.UTC(y, m - 1, d, hh - 9 + (plusHours || 0), mm)); // 서울 시각 → UTC
+    return t.getUTCFullYear() + pad(t.getUTCMonth() + 1) + pad(t.getUTCDate()) + "T" + pad(t.getUTCHours()) + pad(t.getUTCMinutes()) + "00Z";
+  }
+  const icsText = (t) => String(t).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  function calEvent(v, film, date, time) {
+    return {
+      title: "청춘극장 「" + film + "」",
+      place: v.name + " (" + v.place + ")",
+      details: "65세 이상 어르신·주민 무료, 선착순 입장. 문의 02-2116-7193. 상영 시간은 바뀔 수 있으니 구청 공지를 확인하세요.",
+      start: utcStamp(date, time), end: utcStamp(date, time, 2), date,
+    };
+  }
+  function googleCalUrl(e) {
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) +
+      "&dates=" + e.start + "/" + e.end + "&ctz=Asia/Seoul&location=" + encodeURIComponent(e.place) + "&details=" + encodeURIComponent(e.details);
+  }
+  function downloadIcs(e) {
+    const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//nowon-munhwa//KO", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+      "UID:" + e.start + "-" + [...e.title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) + "@nowon-munhwa", "DTSTAMP:" + now,
+      "DTSTART:" + e.start, "DTEND:" + e.end, "SUMMARY:" + icsText(e.title), "LOCATION:" + icsText(e.place), "DESCRIPTION:" + icsText(e.details),
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:" + icsText("내일 " + e.title), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const url = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));
+    const a = el("a", { href: url, download: "청춘극장-" + e.date + ".ics" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  function calPanel(v, film, dates, time) {
+    const upcoming = dates.filter((d) => d >= TODAY);
+    if (!upcoming.length) return null;
+    return el("details", { class: "film-more cal-more" },
+      el("summary", {}, "달력에 넣기"),
+      el("div", { class: "cal-list" }, upcoming.map((d) => {
+        const e = calEvent(v, film, d, time);
+        return el("div", { class: "cal-item" },
+          el("p", { class: "cal-date" }, fmtDate(d) + " " + fmtTime(time)),
+          el("div", { class: "cal-btns" },
+            el("a", { class: "action-btn", href: googleCalUrl(e), target: "_blank", rel: "noopener" }, "구글 캘린더에 넣기"),
+            el("button", { type: "button", class: "action-btn ghost", onclick: () => downloadIcs(e) }, "아이폰·기타 달력에 넣기")));
+      })),
+      el("p", { class: "place-note" }, "아이폰·기타 달력에 넣으면 하루 전에 알림이 와요."));
+  }
+
+  function screeningRow(s, films, past, timeText, v) {
     let li;
     if (s.closed) {
       return el("li", { class: "row closed" + (past ? " past" : "") },
@@ -248,7 +329,8 @@
         el("div", { class: "title" }, s.film),
         el("div", { class: "meta" }, filmMeta(films, s.film)),
         el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
-        filmMore(films, s.film)));
+        filmMore(films, s.film),
+        !past && v ? calPanel(v, s.film, s.dates, s.time || v.time) : null));
     return li;
   }
 
@@ -298,14 +380,15 @@
         el("p", { class: "feature-title" }, next.film),
         el("p", { class: "feature-meta" }, filmMeta(films, next.film)),
         el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
-        filmMore(films, next.film));
+        filmMore(films, next.film),
+        calPanel(v, next.film, next.dates, next.time || v.time));
     }
 
     return el("article", { class: "card venue", id: "v-" + v.id, "aria-label": v.name },
       head,
       el("div", { class: "venue-body" },
         feature,
-        rest.length ? [el("p", { class: "list-label" }, next ? "그다음 상영" : "이 달 상영"), el("ul", { class: "rows" }, rest.map((s) => screeningRow(s, films, false, timeText)))] : null,
+        rest.length ? [el("p", { class: "list-label" }, next ? "그다음 상영" : "이 달 상영"), el("ul", { class: "rows" }, rest.map((s) => screeningRow(s, films, false, timeText, v)))] : null,
         !items.length ? el("p", { class: "empty" }, "이 달 상영 정보가 아직 없어요.") : null,
         !coming.length && items.length ? el("p", { class: "empty" }, "이 달 상영은 모두 끝났어요.",
           nextMonth ? [" ", el("button", { type: "button", class: "inline-btn", onclick: nextMonth.go }, nextMonth.label + " 상영표 보기 ›")] : null) : null,
@@ -318,6 +401,8 @@
   function renderCheongchunPage(data) {
     const { index, venues, films, months, monthFiles } = data;
     fill($("cc-notice"), withPhoneLinks(data.notice || ""));
+    const ccStale = cheongchunStale(months);
+    if (ccStale) $("month-tabs").before(ccStale);
 
     if (!months.length) {
       fill($("venues"), el("p", { class: "empty" }, "아직 상영표가 없어요."));
@@ -370,10 +455,10 @@
     const venueById = Object.fromEntries(data.venues.map((v) => [v.id, v]));
     const items = upcomingScreenings(data, 3);
     if (!items.length) {
-      fill($("home-cheongchun"), el("p", { class: "empty" }, "다가오는 상영 정보가 아직 없어요."));
+      fill($("home-cheongchun"), cheongchunStale(data.months), el("p", { class: "empty" }, "다가오는 상영 정보가 아직 없어요."));
       return data;
     }
-    fill($("home-cheongchun"), el("a", { class: "card-link", href: "cheongchun.html", "aria-label": "청춘극장 상영표 전체 보기" },
+    fill($("home-cheongchun"), cheongchunStale(data.months), el("a", { class: "card-link", href: "cheongchun.html", "aria-label": "청춘극장 상영표 전체 보기" },
       el("div", { class: "card home-list" }, el("ul", { class: "rows" }, items.map(({ date, screening: s }) => {
         const v = venueById[s.venue] || { name: s.venue };
         return el("li", { class: "row" },
@@ -441,6 +526,8 @@
       fill($("events"), el("p", { class: "empty" }, "아직 주말 행사 정보가 없어요. 매주 월요일 아침에 새로 채워져요."));
       return;
     }
+    const stale = weekendStale(weekends);
+    if (stale) $("cat-tabs").before(stale);
     const requested = params.get("w");
     let current = weekends.includes(requested) ? requested : weekends[weekends.length - 1];
     let category = CATEGORIES[0];
@@ -501,7 +588,7 @@
     for (let i = 0; picks.length < 4 && buckets.some((b) => b.length > i); i++) {
       for (const b of buckets) if (b[i] && picks.length < 4) picks.push(b[i]);
     }
-    fill($("home-weekend"), picks.length ? el("div", { class: "grid" }, picks.map(eventCard))
+    fill($("home-weekend"), weekendStale(weekends), picks.length ? el("div", { class: "grid" }, picks.map(eventCard))
       : el("p", { class: "empty" }, "이번 주말 행사가 아직 없어요."));
     return index;
   }
@@ -575,6 +662,8 @@
     const data = await getJSON("data/seoul.json");
     const live = (data.events || []).filter((e) => e.end >= TODAY)
       .sort((a, b) => (a.category === b.category ? 0 : a.category === "축제·행사" ? -1 : 1) || a.end.localeCompare(b.end));
+    const sStale = seoulStale(data.updated);
+    if (sStale) $("seoul-tabs").before(sStale);
     let current = "전체";
     function draw() {
       fill($("seoul-tabs"), SEOUL_TABS.map((t) => {
@@ -596,7 +685,7 @@
     const live = (data.events || []).filter((e) => e.end >= TODAY && e.start <= TODAY)
       .sort((a, b) => (a.category === b.category ? 0 : a.category === "축제·행사" ? -1 : 1) || a.end.localeCompare(b.end))
       .slice(0, 4);
-    fill($("home-seoul"), live.length ? el("div", { class: "grid" }, live.map((e) => {
+    fill($("home-seoul"), seoulStale(data.updated), live.length ? el("div", { class: "grid" }, live.map((e) => {
       const left = daysBetween(TODAY, e.end);
       return el("a", { class: "card-link", href: "seoul.html" },
         el("article", { class: "card event" },

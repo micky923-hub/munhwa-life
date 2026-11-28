@@ -400,3 +400,12 @@ footer .maker { font-weight: 700; color: var(--text); }
 .cal-date { margin: 0 0 6px; font-weight: 700; }
 .cal-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .cal-btns .action-btn { border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.cal-more { margin-top: 8px; }
+.cal-more > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px;
+  border: 2px solid var(--brand); border-radius: 999px; color: var(--brand); background: var(--surface);
+}
+.cal-more > summary::after { display: none; }
+.cal-more[open] > summary { background: var(--brand-soft); }
+.cal-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cal-list { margin-top: 12px; }

@@ -300,11 +300,17 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
+  function calIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "cal-icon"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M12 12.5v5M9.5 15h5"/>';
+    return svg;
+  }
   function calPanel(v, film, dates, time) {
     const upcoming = dates.filter((d) => d >= TODAY);
     if (!upcoming.length) return null;
     return el("details", { class: "film-more cal-more" },
-      el("summary", {}, "달력에 넣기"),
+      el("summary", {}, calIcon(), "내 달력에 넣기"),
       el("div", { class: "cal-list" }, upcoming.map((d) => {
         const e = calEvent(v, film, d, time);
         return el("div", { class: "cal-item" },

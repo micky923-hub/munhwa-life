@@ -218,11 +218,12 @@ h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
 .feature-label { font-size: 1rem; font-weight: 800; color: var(--muted); margin: 0 0 8px; }
 .feature.soonest .feature-label { color: var(--accent); }
 .feature .thumb { width: 100%; border-radius: var(--radius-sm); }
-.feature .thumb .play { width: 64px; height: 64px; font-size: 26px; }
-.feature .thumb > span:only-child { font-size: 1.6rem; padding: 16px; -webkit-line-clamp: 2; }
-.feature-when { font-size: 1.2rem; font-weight: 800; color: var(--text); margin: 12px 0 0; letter-spacing: -0.01em; }
+.feature .thumb .play { height: 48px; padding: 0 20px; font-size: 1.05rem; }
+.feature .thumb .tc-title { font-size: 1.6rem; padding: 0 16px; -webkit-line-clamp: 2; }
+.feature .thumb .tc-icon { width: 36px; height: 36px; }
+.feature-when { font-size: 1.2rem; font-weight: 800; color: var(--text); margin: 6px 0 0; letter-spacing: -0.01em; }
 .feature.soonest .feature-when { color: var(--accent); }
-.feature-title { font-size: 1.2rem; font-weight: 800; margin: 2px 0 0; letter-spacing: -0.02em; line-height: 1.35; }
+.feature-title { font-size: 1.5rem; font-weight: 800; margin: 12px 0 0; letter-spacing: -0.02em; line-height: 1.35; }
 .feature-meta { color: var(--muted); margin: 2px 0 0; font-size: 1rem; }
 
 .credits { margin: 6px 0 0; font-size: 1rem; color: var(--text); font-weight: 600; line-height: 1.5; }
@@ -243,8 +244,9 @@ h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
   min-height: 72px; padding: 12px 0; border-top: 1px solid var(--border);
 }
 .row:first-child { border-top: 0; }
-.row .when { font-weight: 800; font-size: 1rem; }
-.row .title { font-weight: 700; font-size: 1.1rem; line-height: 1.35; }
+.row .title { font-weight: 800; font-size: 1.15rem; line-height: 1.35; letter-spacing: -0.01em; }
+.row .when { font-weight: 700; font-size: 1rem; margin-top: 2px; }
+.row .venue-line { margin-top: 2px; }
 .row .meta { color: var(--muted); font-size: 1rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .row.closed .title { color: var(--muted); font-weight: 600; }
 .row.past .when, .row.past .title { color: var(--muted); }
@@ -266,13 +268,16 @@ details.past-list[open] summary::before { transform: rotate(90deg); }
 button.thumb { cursor: pointer; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb .play {
-  position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 16px; padding-left: 3px;
-  display: flex; align-items: center; justify-content: center;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 1rem; font-weight: 800; white-space: nowrap;
 }
+.thumb .play-icon { font-size: 0.8em; }
 button.thumb[aria-expanded="true"] { outline: 3px solid var(--accent); }
-.thumb > span:only-child {
-  padding: 6px 8px; color: #fff; font-weight: 800; font-size: 0.9rem; line-height: 1.25; text-align: center; letter-spacing: -0.01em;
+.thumb { flex-direction: column; gap: 2px; }
+.thumb .tc-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.thumb .tc-title {
+  padding: 0 8px; color: #fff; font-weight: 800; font-size: 0.9rem; line-height: 1.25; text-align: center; letter-spacing: -0.01em;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 /* 제목 카드: 브랜드 초록 계열 세 가지 톤 */

@@ -166,10 +166,19 @@
 
   // 영화 그림: 공식 예고편이 있으면 그 미리보기 그림(누르면 그 자리에서 재생), 없으면 제목 카드.
   // 포스터는 저작권 때문에 쓰지 않는다.
+  // 필름 아이콘: 예고편이 없을 때 나오는 제목 카드 안에만 쓴다(줄마다 반복하지 않는다).
+  function filmIcon() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "tc-icon"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>';
+    return svg;
+  }
+
   function titleCard(title) {
     let h = 0;
     for (const ch of title || "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    return el("div", { class: "thumb card-" + (h % 3), "aria-hidden": "true" }, el("span", {}, title || "영화"));
+    return el("div", { class: "thumb card-" + (h % 3), "aria-hidden": "true" }, filmIcon(), el("span", { class: "tc-title" }, title || "영화"));
   }
 
   function thumbImage(id, title, big) {
@@ -184,9 +193,10 @@
     const f = title && films[title];
     const id = f && f.trailer;
     if (!id) return titleCard(title);
-    if (!o.interactive) return el("span", { class: "thumb", "aria-hidden": "true" }, thumbImage(id, title, o.big), el("span", { class: "play" }, "▶"));
+    const playBadge = () => el("span", { class: "play", "aria-hidden": "true" }, el("span", { class: "play-icon" }, "▶"), o.big ? "예고편 보기" : "예고편");
+    if (!o.interactive) return el("span", { class: "thumb", "aria-hidden": "true" }, thumbImage(id, title, o.big), playBadge());
     const btn = el("button", { class: "thumb", type: "button", "aria-expanded": "false", "aria-label": title + " 예고편 보기" },
-      thumbImage(id, title, o.big), el("span", { class: "play", "aria-hidden": "true" }, "▶"));
+      thumbImage(id, title, o.big), playBadge());
     let box = null;
     const close = () => {
       if (box) box.remove();
@@ -235,9 +245,9 @@
     li = el("li", { class: "row" + (past ? " past" : "") },
       filmThumb(films, s.film, () => li, { interactive: true }),
       el("div", {},
-        el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
         el("div", { class: "title" }, s.film),
         el("div", { class: "meta" }, filmMeta(films, s.film)),
+        el("div", { class: "when" }, fmtDates(s.dates) + (timeText ? " " + timeText : "")),
         filmMore(films, s.film)));
     return li;
   }
@@ -285,9 +295,9 @@
       feature = el("div", { class: "feature" + (next === soonest ? " soonest" : "") },
         el("p", { class: "feature-label" }, next === soonest ? "가장 가까운 상영" : "이곳 다음 상영"),
         media,
-        el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
         el("p", { class: "feature-title" }, next.film),
         el("p", { class: "feature-meta" }, filmMeta(films, next.film)),
+        el("p", { class: "feature-when" }, fmtDates(dates) + " " + timeText),
         filmMore(films, next.film));
     }
 
@@ -369,9 +379,10 @@
         return el("li", { class: "row" },
           filmThumb(data.films, s.film, null, { interactive: false }),
           el("div", {},
-            el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
             el("div", { class: "title" }, s.film),
-            el("div", { class: "meta" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name)));
+            el("div", { class: "meta" }, ["영화", filmMeta(data.films, s.film)].filter(Boolean).join(" · ")),
+            el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
+            el("div", { class: "meta venue-line" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name)));
       })))));
     return data;
   }

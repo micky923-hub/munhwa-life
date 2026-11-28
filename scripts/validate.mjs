@@ -63,6 +63,16 @@ const validate = (rel, name) => {
 const index = validate("data/index.json", "index");
 const venues = validate("data/venues.json", "venues");
 const films = validate("data/films.json", "films");
+const places = validate("data/places.json", "places");
+// 나들이 장소: 소개는 직접 쓴 짧은 글만(남의 소개문 복사 금지), id는 겹치면 안 된다.
+{
+  const seen = new Set();
+  for (const p of places?.places || []) {
+    if (seen.has(p.id)) fail("data/places.json", `id "${p.id}" 가 두 번 나옴`);
+    seen.add(p.id);
+    if (p.summary && p.summary.length > 120) fail("data/places.json", `${p.name}: summary는 120자 이내로 (지금 ${p.summary.length}자)`);
+  }
+}
 const venueIds = new Set((venues?.venues || []).map((v) => v.id));
 const filmTitles = new Set(Object.keys(films?.films || {}));
 // 포스터는 저작권 때문에 쓰지 않는다. 예고편은 공식 채널 영상만 쓰고 채널 이름을 함께 적는다.
@@ -130,4 +140,4 @@ if (errors.length) {
   console.error(`데이터 검사 실패 (${errors.length}건):\n- ` + errors.join("\n- "));
   process.exit(1);
 }
-console.log(`데이터 검사 통과: 상영표 ${ccFiles.length}개월, 주말 ${wkFiles.length}개, 영화 ${filmTitles.size}편`);
+console.log(`데이터 검사 통과: 상영표 ${ccFiles.length}개월, 주말 ${wkFiles.length}개, 영화 ${filmTitles.size}편, 나들이 ${(places?.places || []).length}곳`);

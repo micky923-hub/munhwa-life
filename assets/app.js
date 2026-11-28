@@ -477,6 +477,41 @@
     return index;
   }
 
+  // ---------- 나들이 ----------
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+  function placeCard(p) {
+    const fresh = p.opened && p.opened <= TODAY && daysBetween(p.opened, TODAY) <= 90;
+    const list = (title, items) => items && items.length
+      ? [el("h3", { class: "place-h" }, title), el("ul", { class: "place-list" }, items.map((t) => el("li", {}, t)))] : null;
+    return el("article", { class: "card place", id: "p-" + p.id },
+      el("div", { class: "chips" },
+        el("span", { class: "chip" }, p.kind),
+        p.fee ? el("span", { class: "chip" }, p.fee) : null,
+        fresh ? el("span", { class: "chip new" }, monthOf(p.opened) + "월 " + dayOf(p.opened) + "일 새로 열었어요") : null),
+      el("h2", {}, p.name),
+      el("p", { class: "place-addr" }, p.area + " · " + p.address),
+      el("p", { class: "place-summary" }, p.summary),
+      p.season ? el("p", { class: "place-season" }, p.season) : null,
+      list("볼거리", p.highlights),
+      list("가는 길", p.access),
+      p.parking ? el("p", { class: "place-note" }, "주차: " + p.parking) : null,
+      el("div", { class: "place-actions" },
+        p.mapQuery ? el("a", { class: "action-btn", href: "https://map.kakao.com/link/search/" + encodeURIComponent(p.mapQuery), target: "_blank", rel: "noopener" }, "지도에서 보기") : null,
+        p.phone ? el("a", { class: "action-btn ghost", href: "tel:" + p.phone.replace(/-/g, "") }, "전화 문의 " + p.phone) : null),
+      p.phoneLabel ? el("p", { class: "place-note" }, "문의: " + p.phoneLabel) : null,
+      el("p", { class: "place-source" }, "출처: ", el("a", { href: p.source, target: "_blank", rel: "noopener" }, p.sourceLabel || "원문 보기"), " · " + checkedDay(p.checked) + " 확인"));
+  }
+
+  async function renderOutingPage() {
+    const data = await getJSON("data/places.json");
+    const places = data.places || [];
+    fill($("places"), places.length ? el("div", { class: "places" }, places.map(placeCard))
+      : el("p", { class: "empty" }, "아직 넣은 장소가 없어요."));
+    const day = checkedDay(data.updated);
+    $("checked").textContent = day ? day + "에 확인한 정보예요." : "";
+  }
+
   // ---------- 시작 ----------
   setupChrome();
   const page = document.body.dataset.page;
@@ -484,6 +519,8 @@
     loadCheongchun().then(renderCheongchunPage).catch((err) => showError($("venues"), err));
   } else if (page === "weekend") {
     loadWeekendIndex().then(renderWeekendPage).catch((err) => showError($("events"), err));
+  } else if (page === "outing") {
+    renderOutingPage().catch((err) => showError($("places"), err));
   } else if (page === "home") {
     Promise.allSettled([
       loadCheongchun().then(renderHomeCheongchun).catch((err) => { showError($("home-cheongchun"), err); throw err; }),

@@ -553,7 +553,7 @@
         el("div", { class: "thumb blank", "aria-hidden": "true" }, "휴관"),
         el("div", {}, el("div", { class: "when" }, fmtDates(s.dates)), el("div", { class: "title" }, s.note || "휴관")));
     }
-    li = el("li", { class: "row" + (past ? " past" : "") },
+    li = el("li", { class: "row" + (past ? " past" : ""), id: screeningId(s) },
       filmThumb(films, s.film, () => li, { interactive: true }),
       el("div", {},
         el("div", { class: "title" }, s.film),
@@ -572,6 +572,8 @@
     const next = coming.find((s) => !s.closed);
     return { past, coming, next, rest: coming.filter((s) => s !== next) };
   }
+  // 홈에서 영화를 누르면 상영표의 그 상영으로 바로 간다: cheongchun.html#s-<상영관>-<첫 날짜>
+  const screeningId = (s) => "s-" + s.venue + "-" + s.dates[0];
   const nextDate = (s) => s && s.dates.find((d) => d >= TODAY);
   const venueDays = (v) => "매주 " + (v.days || "") + " " + fmtTime(v.time);
 
@@ -605,7 +607,7 @@
       const media = el("div", { class: "feature-media" });
       media.append(filmThumb(films, next.film, () => media, { interactive: true, big: true }));
       // 주황은 화면 전체에서 가장 가까운 상영 하나에만 쓴다.
-      feature = el("div", { class: "feature" + (next === soonest ? " soonest" : "") },
+      feature = el("div", { class: "feature" + (next === soonest ? " soonest" : ""), id: screeningId(next) },
         el("p", { class: "feature-label" }, next === soonest ? "가장 가까운 상영" : "이곳 다음 상영"),
         media,
         el("p", { class: "feature-title" }, next.film),
@@ -641,6 +643,9 @@
     }
     const thisMonth = TODAY.slice(0, 7);
     let current = months.includes(thisMonth) ? thisMonth : (months.find((m) => m > thisMonth) || months[months.length - 1]);
+    const target = decodeURIComponent(location.hash.slice(1));
+    const targetMonth = /^s-/.test(target) ? months.find((m, i) => monthFiles[i].screenings.some((s) => !s.closed && screeningId(s) === target)) : null;
+    if (targetMonth) current = targetMonth;
 
     function draw() {
       fill($("month-tabs"), months.map((m) =>
@@ -668,39 +673,58 @@
         file.source ? [" 출처: ", el("a", { href: file.source, target: "_blank", rel: "noopener" }, "노원구청 공지")] : null);
     }
     draw();
+    if (targetMonth) showScreening(target);
   }
 
-  function upcomingScreenings(data, limit) {
+  // 상영표에서 그 상영을 찾아 보여 주고 잠깐 테두리를 칠한다.
+  function showScreening(id) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    const closed = node.closest("details");
+    if (closed) closed.open = true;
+    node.classList.add("flash");
+    // 다음 상영(맨 위 큰 그림)이면 상영관 이름부터 보이게 카드 맨 위로 간다.
+    const spot = node.classList.contains("feature") ? node.closest(".venue") || node : node;
+    requestAnimationFrame(() => spot.scrollIntoView({ block: "start" }));
+    setTimeout(() => node.classList.remove("flash"), 2600);
+  }
+
+  // 상영관마다 가장 가까운 상영 하나 (수·목처럼 이틀 하는 영화는 한 줄로)
+  function nextPerVenue(data) {
     const list = [];
-    for (const file of data.monthFiles) {
-      for (const s of file.screenings) {
-        if (s.closed) continue;
-        for (const d of s.dates) if (d >= TODAY) list.push({ date: d, screening: s });
+    for (const v of data.venues) {
+      let found = null;
+      for (const file of data.monthFiles) {
+        for (const s of file.screenings) {
+          if (s.closed || s.venue !== v.id) continue;
+          const d = s.dates.find((x) => x >= TODAY);
+          if (d && (!found || d < found.date)) found = { date: d, screening: s, v };
+        }
       }
+      if (found) list.push(found);
     }
-    list.sort((a, b) => a.date.localeCompare(b.date) || (a.screening.time || "").localeCompare(b.screening.time || ""));
-    return list.slice(0, limit);
+    list.sort((a, b) => a.date.localeCompare(b.date) || (a.screening.time || a.v.time || "").localeCompare(b.screening.time || b.v.time || ""));
+    return list;
   }
 
   function renderHomeCheongchun(data) {
-    const venueById = Object.fromEntries(data.venues.map((v) => [v.id, v]));
-    const items = upcomingScreenings(data, 3);
+    const items = nextPerVenue(data);
     if (!items.length) {
       fill($("home-cheongchun"), cheongchunStale(data.months), el("p", { class: "empty" }, "다가오는 상영 정보가 아직 없어요."));
       return data;
     }
-    fill($("home-cheongchun"), cheongchunStale(data.months), el("a", { class: "card-link", href: "cheongchun.html", "aria-label": "청춘극장 상영표 전체 보기" },
-      el("div", { class: "card home-list" }, el("ul", { class: "rows" }, items.map(({ date, screening: s }) => {
-        const v = venueById[s.venue] || { name: s.venue };
-        return el("li", { class: "row" },
+    fill($("home-cheongchun"), cheongchunStale(data.months),
+      el("div", { class: "card home-list" }, el("ul", { class: "rows" }, items.map(({ screening: s, v }) => {
+        const dates = s.dates.filter((d) => d >= TODAY);
+        return el("li", { class: "row stretch-row" },
           filmThumb(data.films, s.film, null, { interactive: false }),
           el("div", {},
-            el("div", { class: "title" }, s.film),
+            el("div", { class: "title" }, el("a", { class: "stretch-link", href: "cheongchun.html#" + screeningId(s) }, s.film)),
             el("div", { class: "meta" }, ["영화", filmMeta(data.films, s.film)].filter(Boolean).join(" · ")),
-            el("div", { class: "when" }, fmtDate(date) + " " + fmtTime(s.time || v.time)),
+            el("div", { class: "when" }, fmtDates(dates) + " " + fmtTime(s.time || v.time)),
             el("div", { class: "meta venue-line" }, v.short ? el("span", { class: "venue-tag" }, v.short) : null, v.name),
             el("div", { class: "mark-slot" }, markChip(filmKey(s.film), "본 영화"))));
-      })))));
+      }))));
     return data;
   }
 

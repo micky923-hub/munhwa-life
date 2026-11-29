@@ -208,6 +208,8 @@ h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
 
 .venue { padding: 0; overflow: hidden; border-color: var(--border); scroll-margin-top: 76px; }
 .venue + .venue { margin-top: 32px; }
+[id^="s-"] { scroll-margin-top: 84px; }
+.row.flash, .feature.flash { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--radius-sm); transition: outline-color 0.6s; }
 .venue-head { background: var(--brand-soft); padding: 18px 18px 16px; border-bottom: 1px solid var(--border); }
 .venue-head h2 { font-size: 1.625rem; line-height: 1.3; }
 .venue-days { margin: 6px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--text); }
@@ -346,6 +348,13 @@ button.thumb[aria-expanded="true"] { outline: 3px solid var(--accent); }
   .home-cols .grid { grid-template-columns: 1fr; }
 }
 .home-list .row { grid-template-columns: 112px 1fr; }
+/* 홈 상영 줄: 줄 전체를 누르면 상영표의 그 영화로 간다 */
+.stretch-row { position: relative; }
+.stretch-row .stretch-link { color: inherit; text-decoration: none; }
+.stretch-row .stretch-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.stretch-row:hover .title { color: var(--brand); }
+.stretch-row .stretch-link:focus-visible { outline: none; }
+.stretch-row:has(.stretch-link:focus-visible) { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 .error { color: var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: var(--radius-sm); }
 

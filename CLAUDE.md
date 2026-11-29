@@ -2,6 +2,7 @@
 
 노원구민을 위한 비영리 문화 안내 "노원 문화달력"(만든 곳: 블루엠파트너스). 청춘극장 상영표와 주말 무료 행사를 보여 주는 정적 사이트. GitHub Pages로 배포한다.
 요구정의서: https://claude.ai/artifact/X8bXZucTmFwLGHGdG2zKxZ
+주소: https://nowon-culture.bluem-partners.com (2026-11-29 연결. DNS는 후이즈에서 CNAME `nowon-culture` → `micky923-hub.github.io`, 도메인은 GitHub Pages 설정에 있음. 예전 github.io 주소는 새 주소로 넘어간다). 개인용이라 검색 차단(robots.txt·noindex)은 그대로 둔다.
 
 ## 규칙
 

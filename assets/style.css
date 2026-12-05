@@ -375,6 +375,10 @@ button.thumb[aria-expanded="true"] { outline: 3px solid var(--accent); }
 .ds-show.past .ds-time, .ds-show.past .ds-film { color: var(--muted); }
 .ds-film-list { padding-top: 4px; padding-bottom: 4px; }
 .ds-film-list .row { scroll-margin-top: 84px; }
+.ds-film-list .row.flash { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--radius-sm); }
+.home-deosup .ds-day { padding-top: 8px; padding-bottom: 8px; }
+.ds-note { color: var(--muted); margin: 8px 0 0; }
+.ds-more { display: flex; align-items: center; min-height: 48px; font-weight: 800; color: var(--brand); text-decoration: none; border-top: 1px solid var(--border); }
 .ds-film-list .row:target { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--radius-sm); }
 
 /* ---------- 홈 ---------- */

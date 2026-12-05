@@ -1081,6 +1081,137 @@
     draw();
   }
 
+  // ---------- 더숲아트시네마 ----------
+  // 상영 회차는 더숲이 쓰는 예매처(디트릭스)의 공개 시간표를 화면에서 바로 읽는다(누구나 읽을 수 있게 열려 있음).
+  // 시간표는 매주 화요일에 바뀌고 2주쯤 앞까지만 나온다. 지난 날짜는 예매처가 주지 않는다.
+  // 영화 정보·예고편은 data/films.json(청춘극장과 같이 씀)에서 제목으로 찾는다.
+  const DEOSUP = {
+    api: "https://www.dtryx.com/cinema/showseq_list.do",
+    cgid: "FE8EF4D2-F22D-4802-A39A-D58F23A29C1E", brand: "indieart", cinema: "000065",
+    days: 21,
+    name: "더숲아트시네마",
+    site: "https://deosup.com/timetable",
+    book: "https://www.dtryx.com/cinema/main.do?cgid=FE8EF4D2-F22D-4802-A39A-D58F23A29C1E&BrandCd=indieart&CinemaCd=000065",
+  };
+  function deosupBookUrl(s) {
+    if (!s.code) return DEOSUP.book;
+    const q = new URLSearchParams({ cgid: DEOSUP.cgid, CinemaCd: DEOSUP.cinema, MovieCd: s.code, PlaySDT: s.date });
+    return "https://www.dtryx.com/reserve/movie.do?" + q.toString();
+  }
+  async function deosupDay(date) {
+    const q = new URLSearchParams({ cgid: DEOSUP.cgid, BrandCd: DEOSUP.brand, CinemaCd: DEOSUP.cinema, PlaySDT: date });
+    try {
+      const r = await fetch(DEOSUP.api + "?" + q.toString(), { credentials: "omit" });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return ((j && j.Showseqlist) || []).map((s) => ({
+        date, time: s.StartTime, end: s.EndTime, screen: s.ScreenNm || s.ScreenNmNat || "",
+        film: (s.MovieNm || s.MovieNmNat || "").trim(), code: s.MovieCd, rating: s.RatingNm,
+        runtime: Number(s.RunningTime) || null, note: deosupNote(s.ScreeningInfo),
+        seats: Number(s.RemainSeatCnt), total: Number(s.TotalSeatCnt),
+      })).filter((s) => s.film && /^\d{2}:\d{2}$/.test(s.time || ""));
+    } catch (e) {
+      return null;
+    }
+  }
+  // "2D-#GV(자막)" → "GV · 자막"
+  function deosupNote(info) {
+    const t = String(info || "").replace(/^2D-?/, "");
+    const parts = [];
+    const m = t.match(/^([^(]*)\(([^)]*)\)/);
+    const head = (m ? m[1] : t).replace(/#/g, "").trim();
+    if (head) parts.push(head === "planfestival" ? "기획전" : head);
+    if (m && m[2]) parts.push(m[2]);
+    return parts.join(" · ");
+  }
+  async function loadDeosup() {
+    const CACHE = "munhwa-deosup-v1";
+    try {
+      const c = JSON.parse(sessionStorage.getItem(CACHE) || "null");
+      if (c && c.today === TODAY && Date.now() - c.at < 10 * 60 * 1000) return c.shows;
+    } catch (e) { /* 저장 공간이 막혀도 새로 받는다 */ }
+    const dates = Array.from({ length: DEOSUP.days }, (_, i) => addDays(TODAY, i));
+    const days = await Promise.all(dates.map(deosupDay));
+    if (days.every((d) => d === null)) throw new Error("더숲 시간표를 받지 못했어요");
+    const shows = days.flat().filter(Boolean)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.screen.localeCompare(b.screen));
+    try { sessionStorage.setItem(CACHE, JSON.stringify({ today: TODAY, at: Date.now(), shows })); } catch (e) { /* 무시 */ }
+    return shows;
+  }
+
+  function deosupFilmItem(title) {
+    return { key: filmKey(title), kind: "영화", verb: "봤어요", title, place: DEOSUP.name, max: TODAY, defaultDate: TODAY };
+  }
+  const deosupFilmId = (title) => "f-" + encodeURIComponent(title).replace(/%/g, "");
+
+  function renderDeosupPage(films, shows) {
+    const isPastShow = (s) => s.date === TODAY && s.time <= nowHHMM();
+    const months = [...new Set(shows.map((s) => s.date.slice(0, 7)))];
+    if (!shows.length) {
+      fill($("ds-days"), null);
+      fill($("ds-films"), el("p", { class: "empty" }, "지금 나와 있는 상영 시간표가 없어요. ",
+        el("a", { href: DEOSUP.site, target: "_blank", rel: "noopener" }, "더숲 누리집에서 보기")));
+      return;
+    }
+    let month = months[0];
+    let day = shows[0].date;
+
+    function draw() {
+      fill($("month-tabs"), months.length > 1 ? months.map((m) =>
+        el("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(m === month),
+          onclick: () => { month = m; day = shows.find((s) => s.date.startsWith(m)).date; draw(); } }, monthLabel(m))) : null);
+
+      const inMonth = shows.filter((s) => s.date.startsWith(month));
+      const dayList = [...new Set(inMonth.map((s) => s.date))];
+      if (!dayList.includes(day)) day = dayList[0];
+
+      // 날짜 고르기
+      const today = shows.filter((s) => s.date === day);
+      fill($("ds-days"),
+        el("div", { class: "day-strip", role: "tablist", "aria-label": "날짜 고르기" }, dayList.map((d) =>
+          el("button", { type: "button", role: "tab", class: "day-btn" + ([0, 6].includes(parseDate(d).getDay()) ? " weekend" : ""),
+            "aria-selected": String(d === day), onclick: () => { day = d; draw(); } },
+            el("span", { class: "day-wd" }, d === TODAY ? "오늘" : wd(d)), el("span", { class: "day-num" }, dayOf(d))))),
+        el("section", { class: "card ds-day", "aria-label": fmtDate(day) + " 상영" },
+          el("h2", {}, fmtDate(day) + " 상영 ", el("span", { class: "count-text" }, today.length + "회")),
+          el("ul", { class: "ds-shows" }, today.map((s) => el("li", { class: "ds-show" + (isPastShow(s) ? " past" : "") },
+            el("span", { class: "ds-time" }, fmtTime(s.time)),
+            el("span", { class: "ds-main" },
+              el("a", { class: "ds-film", href: "#" + deosupFilmId(s.film) }, s.film),
+              el("span", { class: "ds-sub" }, [s.screen, s.note, s.end ? "~" + fmtTime(s.end) : null].filter(Boolean).join(" · "),
+                !isPastShow(s) && Number.isFinite(s.seats) && s.seats <= 10 ? el("span", { class: "ds-seats" }, " · 남은 자리 " + s.seats + "석") : null)),
+            isPastShow(s) ? el("span", { class: "ds-left" }, "시작함") :
+              el("a", { class: "ds-book", href: deosupBookUrl(s), target: "_blank", rel: "noopener", "aria-label": fmtTime(s.time) + " " + s.film + " 예매하기" },
+                "예매"))))));
+
+      // 이 달 상영 영화
+      const titles = [...new Set(inMonth.map((s) => s.film))];
+      titles.sort((a, b) => a.localeCompare(b, "ko"));
+      fill($("ds-films"),
+        el("h2", { class: "ds-films-title" }, monthLabel(month) + " 상영 영화 ", el("span", { class: "count-text" }, titles.length + "편")),
+        el("ul", { class: "rows card ds-film-list" }, titles.map((t) => {
+          const mine = inMonth.filter((s) => s.film === t);
+          const dates = [...new Set(mine.map((s) => s.date))];
+          const extra = [mine[0].runtime ? mine[0].runtime + "분" : null, mine[0].rating].filter(Boolean).join(" · ");
+          let li;
+          li = el("li", { class: "row", id: deosupFilmId(t) },
+            filmThumb(films, t, () => li, { interactive: true }),
+            el("div", {},
+              el("div", { class: "title" }, t),
+              el("div", { class: "meta" }, [filmMeta(films, t), extra].filter(Boolean).join(" · ")),
+              el("div", { class: "when" }, fmtDates(dates)),
+              filmMore(films, t),
+              el("div", { class: "mark-slot" }, markButton(deosupFilmItem(t)))));
+          return li;
+        })));
+    }
+    draw();
+  }
+  function nowHHMM() {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+  }
+
   // ---------- 시작 ----------
   setupChrome();
   const page = document.body.dataset.page;
@@ -1090,6 +1221,10 @@
     loadWeekendIndex().then(renderWeekendPage).catch((err) => showError($("events"), err));
   } else if (page === "seoul") {
     renderSeoulPage().catch((err) => showError($("seoul-events"), err));
+  } else if (page === "deosup") {
+    Promise.all([getJSON("data/films.json"), loadDeosup()])
+      .then(([f, shows]) => renderDeosupPage(f.films || {}, shows))
+      .catch((err) => { fill($("ds-days"), null); showError($("ds-films"), err); });
   } else if (page === "records") {
     renderRecordsPage();
   } else if (page === "outing") {

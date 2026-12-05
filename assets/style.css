@@ -115,7 +115,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 메뉴: 휴대폰은 아래쪽 탭, 넓은 화면은 위쪽 ---------- */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface); border-top: 1px solid var(--border);
@@ -125,6 +125,7 @@ button { font: inherit; color: inherit; }
   text-decoration: none; color: var(--muted); font-weight: 700; font-size: 0.95rem;
 }
 .nav svg { width: 26px; height: 26px; }
+@media (max-width: 420px) { .nav a { font-size: 0.875rem; letter-spacing: -0.03em; white-space: nowrap; } }
 .nav a[aria-current="page"] { color: var(--brand); }
 body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 @media (min-width: 980px) {
@@ -340,6 +341,41 @@ button.thumb[aria-expanded="true"] { outline: 3px solid var(--accent); }
   font: inherit; min-height: 48px; padding: 0 14px; border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
+
+/* ---------- 더숲아트시네마 ---------- */
+.day-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 8px -2px 4px; scrollbar-width: thin; }
+.day-btn {
+  flex: none; width: 56px; min-height: 64px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.day-btn .day-wd { font-size: 0.95rem; color: var(--muted); font-weight: 700; }
+.day-btn .day-num { font-size: 1.3rem; font-weight: 800; }
+.day-btn.weekend .day-wd { color: var(--brand); }
+.day-btn[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.day-btn[aria-selected="true"] .day-wd { color: inherit; }
+.ds-day h2, .ds-films-title { font-size: 1.25rem; margin: 0 0 8px; }
+.ds-films-title { margin: 32px 0 12px; }
+.count-text { color: var(--muted); font-weight: 700; font-size: 1rem; }
+.ds-shows { list-style: none; margin: 0; padding: 0; }
+.ds-show { display: grid; grid-template-columns: 84px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); min-height: 56px; }
+.ds-show:first-child { border-top: 0; }
+.ds-time { font-weight: 800; font-size: 1.05rem; }
+.ds-main { display: flex; flex-direction: column; min-width: 0; }
+.ds-film { font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; line-height: 1.35; }
+.ds-film:hover { color: var(--brand); text-decoration: underline; }
+.ds-sub { color: var(--muted); font-size: 1rem; }
+.ds-book {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: 48px; padding: 4px 12px;
+  border: 2px solid var(--brand); border-radius: 999px; color: var(--brand); font-weight: 800; text-decoration: none; font-size: 1rem; line-height: 1.2;
+}
+.ds-book:hover { background: var(--brand-soft); }
+.ds-seats { color: var(--accent); font-weight: 800; }
+.ds-left { color: var(--muted); font-size: 1rem; }
+.ds-show.past .ds-time, .ds-show.past .ds-film { color: var(--muted); }
+.ds-film-list { padding-top: 4px; padding-bottom: 4px; }
+.ds-film-list .row { scroll-margin-top: 84px; }
+.ds-film-list .row:target { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--radius-sm); }
 
 /* ---------- 홈 ---------- */
 .today-date { color: var(--brand); font-weight: 800; font-size: 1.1rem; margin: 8px 0 0; }

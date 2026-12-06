@@ -5,6 +5,7 @@
   "branches": [
     "main"
   ],
+  "deployGateBranches": ["main"],
   "launched": false,
   "languages": {
     "ko": ""

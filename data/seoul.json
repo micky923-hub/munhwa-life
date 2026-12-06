@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-07",
   "source": "https://korean.visitseoul.net/exhibition-events",
   "events": [
     {
@@ -17,21 +17,6 @@
       "mapQuery": "서울광장",
       "url": "https://korean.visitseoul.net/events/2026KoreaChristmasFestival/KOPqjti55",
       "caution": "무료 여부 확인 필요"
-    },
-    {
-      "category": "전시·공연",
-      "name": "2026 서울특별시 사진동호회 사진전",
-      "gu": "중구",
-      "place": "서울시청 본관 8층 하늘광장 갤러리",
-      "address": "중구 세종대로 110",
-      "start": "2026-11-16",
-      "end": "2026-12-02",
-      "time": "매일 10:00–17:00",
-      "fee": "무료",
-      "lat": 37.566371,
-      "lng": 126.977918,
-      "mapQuery": "서울시청",
-      "url": "https://korean.visitseoul.net/exhibition/Time-Suspended-A-Wandering-Gaze/KOPvl5a85"
     },
     {
       "category": "전시·공연",
@@ -107,21 +92,6 @@
       "lng": 126.983261,
       "mapQuery": "서울공예박물관",
       "url": "https://korean.visitseoul.net/exhibition/EQUINOX/KOPq79in8"
-    },
-    {
-      "category": "전시·공연",
-      "name": "소장품, 시대의 장면들",
-      "gu": "종로구",
-      "place": "아르코미술관 제1·2전시실",
-      "address": "종로구 동숭길 3",
-      "start": "2026-10-16",
-      "end": "2026-12-06",
-      "time": "화–일 11:00–19:00",
-      "fee": "무료",
-      "lat": 37.580502,
-      "lng": 127.003256,
-      "mapQuery": "아르코미술관",
-      "url": "https://korean.visitseoul.net/exhibition/Collection-Scenes-of-an-Era/KOPiau197"
     },
     {
       "category": "전시·공연",

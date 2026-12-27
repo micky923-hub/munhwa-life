@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-28",
   "source": "https://korean.visitseoul.net/exhibition-events",
   "events": [
     {
@@ -92,21 +92,6 @@
       "lng": 126.983261,
       "mapQuery": "서울공예박물관",
       "url": "https://korean.visitseoul.net/exhibition/EQUINOX/KOPq79in8"
-    },
-    {
-      "category": "전시·공연",
-      "name": "고희동미술관 「만고상청: 군자의 품격」",
-      "gu": "종로구",
-      "place": "종로구립 고희동미술관",
-      "address": "종로구 창덕궁5길 40",
-      "start": "2026-09-05",
-      "end": "2026-12-27",
-      "time": "10:00–18:00 (월요일 쉼)",
-      "fee": "무료",
-      "lat": 37.583186,
-      "lng": 126.988885,
-      "mapQuery": "고희동미술관",
-      "url": "https://korean.visitseoul.net/exhibition/TheDignityoftheNobleScholar/KOPn5137y"
     },
     {
       "category": "전시·공연",

@@ -1,0 +1,137 @@
+{
+  "weekend": "2027-01-02",
+  "collected": "2026-12-28",
+  "events": [
+    {
+      "category": "전시",
+      "zone": "nowon",
+      "name": "국제교류전 《사운드는 언제나 살아있다》",
+      "gu": "노원구",
+      "place": "북서울미술관 1·2층 전시실",
+      "period": "12/10~2027.3.21",
+      "time": "토·일 10:00–18:00 (월요일 쉼)",
+      "reservation": "불필요",
+      "lastWeekend": false,
+      "url": "https://www.fnnews.com/news/202612110405087390"
+    },
+    {
+      "category": "전시",
+      "zone": "nowon",
+      "name": "《몸을 위한 간주곡 ― 소목장세미》",
+      "gu": "노원구",
+      "place": "북서울미술관 1층 라운지",
+      "period": "~2027.5.30",
+      "time": "토·일 10:00–18:00",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1512457"
+    },
+    {
+      "category": "전시",
+      "zone": "nowon",
+      "name": "《보편타당한 당신 ― 심이다은》",
+      "gu": "노원구",
+      "place": "북서울미술관 2층 라운지",
+      "period": "~2027.4.11",
+      "time": "토·일 10:00–18:00",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1549929"
+    },
+    {
+      "category": "전시",
+      "zone": "nowon",
+      "name": "《육아 가족의 성장》",
+      "gu": "노원구",
+      "place": "서울생활사박물관 (공릉동)",
+      "period": "~2027.3.28",
+      "time": "4층 기획전시실 · 월요일 쉼",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=469610"
+    },
+    {
+      "category": "전시",
+      "zone": "near",
+      "name": "《확산의 물결》",
+      "gu": "도봉구",
+      "place": "서울시립 사진미술관",
+      "period": "~2027.3.21",
+      "reservation": "불필요",
+      "lastWeekend": false,
+      "url": "https://www.freeinseoul.com/place/gallery-od-749"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "《린 허쉬만 리슨: 나의 [나]들》",
+      "gu": "중구",
+      "place": "서울시립미술관 서소문본관",
+      "period": "~2027.2.21",
+      "time": "토·일 10:00–18:00",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1559068"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "송수련컬렉션 기증기획전 《관조―추상》",
+      "gu": "중구",
+      "place": "서울시립미술관 서소문본관 2층",
+      "period": "12/17~2027.3.21",
+      "time": "토·일 10:00–18:00 (월요일 쉼)",
+      "reservation": "불필요",
+      "lastWeekend": false,
+      "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160274&menuNo=200009"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "《요모조모 이슬기》",
+      "gu": "중구",
+      "place": "서울시립미술관 서소문본관 1층",
+      "period": "11/26~2027.2.28",
+      "time": "토·일 10:00–18:00 (월요일 쉼)",
+      "reservation": "불필요",
+      "lastWeekend": false,
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3451961"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "특별전 《에퀴녹스: 추분_춘분》",
+      "gu": "종로구",
+      "place": "서울공예박물관",
+      "period": "~2027.3.7",
+      "time": "화–일 10:00–18:00",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://craftmuseum.seoul.go.kr/exhibit/plan/view/194"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "기획전 《다시, 아리랑》",
+      "gu": "종로구",
+      "place": "서울우리소리박물관",
+      "period": "~2027.5.30",
+      "time": "화–일 9:00–18:00",
+      "reservation": "안내 없음",
+      "lastWeekend": false,
+      "url": "https://museum.seoul.go.kr/sekm/front/display/specialView.do?currentPage=1&search_query=&e_id=131&e_cd=3&locale=KO"
+    },
+    {
+      "category": "전시",
+      "zone": "seoul",
+      "name": "기증유물 특별전 《사대부본색 정원용》",
+      "gu": "종로구",
+      "place": "서울역사박물관 1층 기획전시실 A",
+      "period": "12/18~2027.3.28",
+      "time": "토·일 09:00–18:00 (월요일·1월 1일 쉼)",
+      "reservation": "불필요",
+      "lastWeekend": false,
+      "url": "https://news.seoul.go.kr/culture/archives/535568"
+    }
+  ]
+}
